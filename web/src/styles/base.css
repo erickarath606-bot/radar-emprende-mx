@@ -52,6 +52,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 .hero h1 { font-weight: 800; font-size: clamp(2.3rem, 5.4vw, 4.4rem); line-height: 0.98; letter-spacing: -0.035em; max-width: 13ch }
 .lede { color: var(--muted); font-size: 1.12rem; max-width: 42ch; margin: 18px 0 28px }
 .card { background: var(--surface); border-radius: var(--r-lg); padding: clamp(16px, 2.5vw, 28px) }
+.table-scroll { overflow-x: auto; margin: 0 0 8px }
 .card h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em }
 .sub { color: var(--muted); font-size: 0.9rem }
 .callout { margin-top: 16px; padding: 14px 16px; border-left: 4px solid var(--accent); background: color-mix(in oklab, var(--accent) 6%, var(--surface)); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 0.95rem }
@@ -92,6 +93,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 .panel { background: var(--surface); border-radius: var(--r-md); padding: 22px; min-width: 0 }
 .panel h2, .panel h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px }
 .panel .sub { margin-bottom: 14px }
+.panel .field + h2, .panel .field + .sub { margin-top: 18px }
 .stack > * + * { margin-top: 20px }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px }
 .kpi { background: var(--surface); border-radius: var(--r-md); padding: 16px 18px }
@@ -201,7 +203,9 @@ svg.trend { width: 100%; height: auto; display: block }
 @media (max-width: 900px) {
   .point-layout { grid-template-columns: 1fr }
   .hero, .grid-2 { grid-template-columns: 1fr }
-  .site-nav { display: none }
+  .site-header { flex-wrap: wrap; row-gap: 10px }
+  .site-nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 4px 18px; flex-wrap: wrap }
+  .site-nav a { padding: 6px 0 }
   .btn-colores { margin-left: auto }
   .steps { grid-template-columns: 1fr }
 }
