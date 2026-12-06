@@ -11,3 +11,10 @@ __pycache__/
 cap/
 test-results/
 playwright-report/
+
+# Capturas de verificación: se regeneran con web/scripts/capturas.mjs
+diseno/capturas/sitio-*.png
+diseno/capturas/romper-*.png
+
+# Configuración local de Claude Code
+.claude/

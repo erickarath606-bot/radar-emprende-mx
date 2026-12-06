@@ -1,0 +1,60 @@
+name: Datos nocturnos
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 2:00 a. m. en la Ciudad de México
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Productos del catálogo a actualizar"
+        default: "60"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # El paso que procesa términos escritos por cualquiera no debe tener la llave de escritura del repo.
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          working-directory: pipeline
+
+      - name: Generar datos (primero la cola de búsquedas libres, luego 60 del catálogo)
+        working-directory: pipeline
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          DENUE_TOKEN: ${{ secrets.DENUE_TOKEN }}
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_KV_API_TOKEN }} # token que solo lee y borra KV
+          CF_KV_NAMESPACE: ${{ secrets.CF_KV_QUEUE_ID }}
+          LIMIT: ${{ github.event.inputs.limit || '60' }}
+        run: |
+          case "$LIMIT" in ''|*[!0-9]*) echo "limit debe ser un número"; exit 1;; esac
+          uv run python -m radar.build --limit "$LIMIT"
+
+      - name: Guardar los datos si cambiaron
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add web/public/data
+          if git diff --cached --quiet; then
+            echo "Sin cambios en los datos."
+          else
+            git commit -m "datos: actualización nocturna $(date -u +%F)"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+          fi

@@ -319,3 +319,34 @@ test("el texto del acento propio es legible", ...); // custom "#FFE000" → --ac
 - [ ] **Step 2:** Playwright: capturas en 320, 390, 768, 1024, 1440 px de Inicio, Ficha, Comparar y Método, en Rosa claro, Rosa oscuro y Universal → `diseno/capturas/sitio-*.png`. Revisar a ojo cada una.
 - [ ] **Step 3:** break-ui con nombres largos ("Accesorios para mascotas de razas pequeñas hechos a mano"), 0 resultados, valores extremos; web-design-guidelines; axe-core sin errores serios.
 - [ ] **Step 4:** revisión final de código (code-reviewer) y de seguridad del Worker (security-reviewer). Commit `chore: catálogo completo y verificación`.
+
+---
+
+## Cambios pedidos durante la ejecución (2026-12-06)
+
+El usuario pidió: (a) mapa de México con puntos en ciudades y pueblos donde más se vende el producto; (b) filtros de mínimo y máximo de ventas; (c) todo dinero en pesos mexicanos; (d) autocorrector en el buscador.
+
+**Contrato:** `ProductReport` agrega
+
+```ts
+points: {
+  name: string; municipality: string; state: StateCode; lat: number; lon: number;
+  businesses: number;          // negocios DENUE en esa localidad
+  sellers: number;             // vendedores de Mercado Libre con esa ciudad
+  salesMxnMin: number | null;  // Σ (piso del rango de vendidos × precio) de esos vendedores
+  salesMxnMax: number | null;  // Σ (techo del rango × precio); null si ML no dio rango
+}[] | null;
+```
+
+**Tarea 2b (hecha con la tarea 2):** `radar/cities.py` — `cities() -> tuple[City, ...]`, `find_city(name, state|None) -> City | None`, sobre `data/estatico/localidades_2020.csv` (4,189 localidades ≥ 2,500 hab. con lat/lon del ITER).
+
+**Tarea 4 agrega:** `mercadolibre.fetch` devuelve también `listings_detail: [{city, state, price, soldMin, soldMax}]`; `denue.fetch` devuelve `byLocality: {(state, localidad): count}` usando el campo de localidad y coordenadas del DENUE; `build` agrega por localidad con `find_city` y escribe `points` ordenado por `salesMxnMax` y luego `businesses`. Rango de vendidos de ML: piso = número que publica ("+100" → 100), techo = siguiente escalón de ML (5, 25, 50, 100, 150, 200, 250, 500, 1000, 5000, 10000, 50000) o el piso si es el último.
+
+**Tarea 6 agrega (autocorrector):** `suggest(q: string, vocab: string[]): string | null` en `web/src/data/search.ts` — corrige palabra por palabra contra el vocabulario (nombres y sinónimos del catálogo + `web/src/data/vocab-extra.ts` con ~500 palabras de comercio en español), por distancia de Levenshtein ≤ 2 (≤ 1 si la palabra tiene ≤ 4 letras), y conserva palabras ya válidas. Tests: `"vela aromatcas" → "velas aromáticas"`, `"salza macha" → "salsa macha"`, `"tenis"` sin cambio → `null`. SearchBox muestra "¿Quisiste decir **…**?" y, si la búsqueda original no tiene resultados y la corrección sí, la aplica y avisa "Mostrando resultados de …; buscar en cambio «…»".
+
+**Tarea 7 agrega:**
+- `formatMXN(n: number, opts?: { compact?: boolean }): string` en `web/src/lib/money.ts` con `Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" })` → `"$1,234 MXN"`; compacto → `"$1.2 mil MXN"`, `"$3.4 M MXN"`. Toda cifra de dinero en la interfaz pasa por esta función (test que busca `"$"` sin `MXN` en el render de Product).
+- `PointMap` (MapLibre GL, sin mapa base de pago): polígonos de estados (Natural Earth admin-1, dominio público, simplificado con mapshaper a < 300 KB) + círculos por localidad, tamaño = ventas estimadas o negocios, color = escala del tema. Clic en un punto → tarjeta con localidad, municipio, estado, negocios, vendedores y ventas estimadas en MXN.
+- `SalesFilter`: dos campos y un deslizador doble "Ventas estimadas en línea, de $… a $… MXN", y "Mínimo de negocios"; filtra `points` en vivo; muestra cuántos puntos quedan. Tests: filtro 10,000–50,000 deja solo puntos cuyo rango toca ese intervalo; puntos con `salesMxnMin = null` se muestran solo si el mínimo es 0.
+
+Ruling: los puntos usan vendedores de ML y negocios del DENUE, no ventas reales por ciudad (no existen públicas) — la tarjeta y la página de Método lo dicen — si el usuario esperaba ventas exactas, se aclara en la interfaz.

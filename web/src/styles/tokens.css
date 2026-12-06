@@ -1,0 +1,31 @@
+/* Tokens de DESIGN.md. Cada tema define 6 colores; el mapa se deriva del acento. */
+:root {
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --text-scale: 1;
+  --r-sm: 6px; --r-md: 12px; --r-lg: 22px;
+}
+[data-theme="rosa"]        { --accent:#D1006F; --accent-ink:#fff; --ink:#1B1F3B; --paper:#F3F5F9; --surface:#FFFFFF; --muted:#5B6078; --up:#127A47; --down:#C0392B }
+[data-theme="agave"]       { --accent:#0F6B5C; --accent-ink:#fff; --ink:#13241F; --paper:#EFF4F1; --surface:#FFFFFF; --muted:#4E6159; --up:#127A47; --down:#B3261E }
+[data-theme="talavera"]    { --accent:#1E3FA8; --accent-ink:#fff; --ink:#101A3A; --paper:#F1F4FB; --surface:#FFFFFF; --muted:#4B5677; --up:#127A47; --down:#B3261E }
+[data-theme="cempasuchil"] { --accent:#C25A00; --accent-ink:#fff; --ink:#2A1A0C; --paper:#FBF6EE; --surface:#FFFFFF; --muted:#6A5644; --up:#127A47; --down:#B3261E }
+[data-theme="universal"]   { --accent:#0072B2; --accent-ink:#fff; --ink:#111; --paper:#F5F5F5; --surface:#FFFFFF; --muted:#4A4A4A; --up:#009E73; --down:#D55E00 }
+[data-theme="propio"]      { --ink:#1B1F3B; --paper:#F3F5F9; --surface:#FFFFFF; --muted:#5B6078; --up:#127A47; --down:#C0392B }
+
+[data-mode="dark"] { --ink:#ECEEF6; --paper:#12141F; --surface:#1C1F2E; --muted:#A3A8C3; --up:#4ADE95; --down:#FF7A6E }
+[data-mode="dark"][data-theme="rosa"]        { --accent:#FF4FA3; --accent-ink:#12141F }
+[data-mode="dark"][data-theme="agave"]       { --accent:#3CC7AE; --accent-ink:#0B1714 }
+[data-mode="dark"][data-theme="talavera"]    { --accent:#7C9BFF; --accent-ink:#0C1330 }
+[data-mode="dark"][data-theme="cempasuchil"] { --accent:#FF9A3C; --accent-ink:#1C1206 }
+[data-mode="dark"][data-theme="universal"]   { --accent:#56B4E9; --accent-ink:#0A0A0A; --up:#2BC99A; --down:#F08A3E }
+[data-contrast="alto"] { --muted: var(--ink) }
+
+:root {
+  --s1: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --s2: color-mix(in oklab, var(--accent) 32%, var(--surface));
+  --s3: color-mix(in oklab, var(--accent) 55%, var(--surface));
+  --s4: color-mix(in oklab, var(--accent) 78%, var(--surface));
+  --s5: var(--accent);
+  --line: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+[data-theme="universal"] { --s1:#FDE725; --s2:#5EC962; --s3:#21918C; --s4:#3B528B; --s5:#440154 }

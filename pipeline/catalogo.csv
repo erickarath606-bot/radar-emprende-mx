@@ -1,0 +1,337 @@
+slug,nombre,sinonimos,scian,rubro_enigh,categoria
+velas-aromaticas,Velas aromáticas,velas;velas de soya;velas decorativas,465912,limpieza_cuidado_casa,Hogar
+salsa-macha,Salsa macha,salsa de chile seco;chile en aceite,311940,alimentos,Alimentos
+cafe-de-especialidad,Café de especialidad,café en grano;café de altura;café gourmet,311920,alimentos,Alimentos
+ropa-de-segunda-mano,Ropa de segunda mano,ropa usada;paca;ropa vintage,463215,vestido_calzado,Ropa
+fundas-de-celular,Fundas de celular,carcasas;protectores de celular;case,466312,educacion_esparcimiento,Tecnología
+joyeria-artesanal,Joyería artesanal,aretes artesanales;bisutería;pulseras,463310,cuidado_personal,Accesorios
+postres-en-vaso,Postres en vaso,postres;pasteles en vaso;mousse,311812,alimentos,Alimentos
+plantas-de-interior,Plantas de interior,plantas;suculentas;cactus,466410,vivienda,Hogar
+jabones-artesanales,Jabones artesanales,jabón natural;jabón de glicerina,465111,cuidado_personal,Belleza
+unas-acrilicas,Uñas acrílicas,uñas;manicure;uñas de gel,812110,cuidado_personal,Belleza
+tenis,Tenis,sneakers;zapatillas deportivas;calzado deportivo,463211,vestido_calzado,Ropa
+termos-personalizados,Termos personalizados,termos;vasos térmicos;tumblers,465912,limpieza_cuidado_casa,Regalos
+pan-artesanal,Pan artesanal,pan de masa madre;panadería artesanal,311812,alimentos,Alimentos
+tamales,Tamales,tamales oaxaqueños;tamales de elote,722514,alimentos,Alimentos
+mezcal,Mezcal,mezcal artesanal;destilado de agave,312142,alimentos,Bebidas
+cerveza-artesanal,Cerveza artesanal,cerveza;craft beer,312120,alimentos,Bebidas
+productos-para-mascotas,Productos para mascotas,accesorios para perro;juguetes para gato;mascotas,465912,limpieza_cuidado_casa,Mascotas
+croquetas-naturales,Croquetas naturales,comida para perro;alimento natural para mascotas,311110,alimentos,Mascotas
+cosmeticos-naturales,Cosméticos naturales,maquillaje natural;skincare,465111,cuidado_personal,Belleza
+perfumes-de-imitacion,Perfumes de imitación,perfumes;fragancias;lociones,465111,cuidado_personal,Belleza
+playeras-estampadas,Playeras estampadas,playeras;camisetas personalizadas;sublimación,463211,vestido_calzado,Ropa
+gorras,Gorras,gorras planas;cachuchas,463211,vestido_calzado,Ropa
+bolsas-tejidas,Bolsas tejidas,bolsas artesanales;bolsas de mano,463310,vestido_calzado,Accesorios
+juguetes-didacticos,Juguetes didácticos,juguetes de madera;juguetes educativos,465311,educacion_esparcimiento,Niños
+ropa-para-bebe,Ropa para bebé,ropa de bebé;mamelucos,463212,vestido_calzado,Niños
+papeleria-creativa,Papelería creativa,agendas;stickers;libretas,465311,educacion_esparcimiento,Papelería
+impresion-3d,Impresión 3D,figuras impresas en 3d;piezas 3d,323119,educacion_esparcimiento,Tecnología
+accesorios-gamer,Accesorios gamer,teclado mecánico;mouse gamer;audífonos gamer,466312,educacion_esparcimiento,Tecnología
+cargadores-y-cables,Cargadores y cables,cargador;cable usb;power bank,466312,educacion_esparcimiento,Tecnología
+suplementos-deportivos,Suplementos deportivos,proteína;creatina;whey,464113,salud,Salud
+ropa-deportiva,Ropa deportiva,leggings;ropa de gym;ropa fitness,463211,vestido_calzado,Ropa
+botanas-saludables,Botanas saludables,snacks saludables;fruta deshidratada;granola,311340,alimentos,Alimentos
+miel-de-abeja,Miel de abeja,miel;miel orgánica,311999,alimentos,Alimentos
+aguas-frescas,Aguas frescas,aguas de sabor;bebidas naturales,312112,alimentos,Bebidas
+decoracion-para-fiestas,Decoración para fiestas,globos;artículos de fiesta;piñatas,465912,educacion_esparcimiento,Eventos
+arreglos-florales,Arreglos florales,flores;ramos de flores;florería,466410,educacion_esparcimiento,Regalos
+lentes-de-sol,Lentes de sol,gafas de sol;lentes,463310,cuidado_personal,Accesorios
+productos-de-limpieza,Productos de limpieza,detergente a granel;cloro;limpiadores,465912,limpieza_cuidado_casa,Hogar
+muebles-de-madera,Muebles de madera,muebles rústicos;muebles artesanales,466111,vivienda,Hogar
+huaraches,Huaraches,huaraches artesanales;sandalias de piel,463211,vestido_calzado,Ropa
+galletas-decoradas,Galletas decoradas,galletas personalizadas;galletas de mantequilla,311812,alimentos,Alimentos
+pasteles-personalizados,Pasteles personalizados,pasteles de cumpleaños;tortas de cumpleaños,311812,alimentos,Alimentos
+cupcakes,Cupcakes,pastelitos;mantecadas decoradas,311812,alimentos,Alimentos
+brownies,Brownies,brownies de chocolate,311812,alimentos,Alimentos
+conchas-rellenas,Conchas rellenas,pan dulce relleno,311812,alimentos,Alimentos
+pan-de-masa-madre,Pan de masa madre,pan de fermentación natural,311812,alimentos,Alimentos
+roscas-de-reyes,Roscas de reyes,rosca de reyes,311812,alimentos,Alimentos
+pan-de-muerto,Pan de muerto,,311812,alimentos,Alimentos
+churros-rellenos,Churros rellenos,churros,311812,alimentos,Alimentos
+donas-artesanales,Donas artesanales,donas glaseadas,311812,alimentos,Alimentos
+mermeladas-artesanales,Mermeladas artesanales,mermelada casera,311999,alimentos,Alimentos
+granola,Granola,granola artesanal;avena tostada,311999,alimentos,Alimentos
+crema-de-cacahuate,Crema de cacahuate,mantequilla de maní,311999,alimentos,Alimentos
+chocolate-artesanal,Chocolate artesanal,chocolate de mesa;cacao,311999,alimentos,Alimentos
+dulces-tipicos-mexicanos,Dulces típicos mexicanos,dulces mexicanos;cocadas;jamoncillos,311999,alimentos,Alimentos
+ate-de-membrillo,Ate de membrillo,ate;dulce de membrillo,311999,alimentos,Alimentos
+cajeta,Cajeta,dulce de leche de cabra,311999,alimentos,Alimentos
+chiles-en-escabeche,Chiles en escabeche,chiles en vinagre,311999,alimentos,Alimentos
+salsas-embotelladas,Salsas embotelladas,salsa picante;salsa casera,311999,alimentos,Alimentos
+chamoy,Chamoy,chamoy artesanal,311999,alimentos,Alimentos
+especias-y-condimentos,Especias y condimentos,especias;sazonadores,311999,alimentos,Alimentos
+mole-en-pasta,Mole en pasta,mole poblano;mole negro,311999,alimentos,Alimentos
+tortillas-de-harina,Tortillas de harina,tortillas sobaqueras,311999,alimentos,Alimentos
+tortillas-de-maiz-azul,Tortillas de maíz azul,tortillas hechas a mano,311999,alimentos,Alimentos
+totopos-artesanales,Totopos artesanales,totopos;chips de maíz,311999,alimentos,Alimentos
+frutos-secos,Frutos secos,nueces;almendras;mix de nueces,311999,alimentos,Alimentos
+chicharron-preparado,Chicharrón preparado,chicharrones preparados,311999,alimentos,Alimentos
+palomitas-gourmet,Palomitas gourmet,palomitas de maíz,311999,alimentos,Alimentos
+paletas-de-hielo-artesanales,Paletas de hielo artesanales,paletas de agua;paletas de crema,311999,alimentos,Alimentos
+helado-artesanal,Helado artesanal,nieve artesanal;helado casero,311999,alimentos,Alimentos
+comida-vegana,Comida vegana,productos veganos;comida plant based,311999,alimentos,Alimentos
+snacks-sin-gluten,Snacks sin gluten,productos sin gluten,311999,alimentos,Alimentos
+queso-artesanal,Queso artesanal,quesos de rancho;queso oaxaca,311999,alimentos,Alimentos
+embutidos-artesanales,Embutidos artesanales,chorizo artesanal;longaniza,311999,alimentos,Alimentos
+carne-seca,Carne seca,machaca;cecina,311999,alimentos,Alimentos
+mariscos-congelados,Mariscos congelados,camarón congelado,311999,alimentos,Alimentos
+comida-casera-para-llevar,Comida casera para llevar,comida corrida;comida para llevar,311999,alimentos,Alimentos
+viandas-saludables,Viandas saludables,comida saludable a domicilio;meal prep,311999,alimentos,Alimentos
+sushi-a-domicilio,Sushi a domicilio,sushi,311999,alimentos,Alimentos
+pizzas-artesanales,Pizzas artesanales,pizza a la leña,311999,alimentos,Alimentos
+hamburguesas-al-carbon,Hamburguesas al carbón,hamburguesas,311999,alimentos,Alimentos
+tacos-al-pastor,Tacos al pastor,taquería,311999,alimentos,Alimentos
+birria,Birria,birria de res;tacos de birria,311999,alimentos,Alimentos
+elotes-y-esquites,Elotes y esquites,esquites;elotes preparados,311999,alimentos,Alimentos
+aguachiles,Aguachiles,aguachile,311999,alimentos,Alimentos
+pozole,Pozole,pozole rojo,311999,alimentos,Alimentos
+gorditas,Gorditas,gorditas de chicharrón,311999,alimentos,Alimentos
+crepas,Crepas,crepas dulces,311999,alimentos,Alimentos
+waffles,Waffles,wafles,311999,alimentos,Alimentos
+fresas-con-crema,Fresas con crema,fresas con crema batida,311999,alimentos,Alimentos
+gelatinas-artesanales,Gelatinas artesanales,gelatinas de mosaico,311999,alimentos,Alimentos
+flanes,Flanes,flan napolitano,311999,alimentos,Alimentos
+arroz-con-leche,Arroz con leche,arroz con leche casero,311999,alimentos,Alimentos
+tejuino,Tejuino,tejuino frío,311999,alimentos,Alimentos
+kombucha,Kombucha,té fermentado,312111,alimentos,Bebidas
+te-artesanal,Té artesanal,té de hojas sueltas;infusiones,312111,alimentos,Bebidas
+jugos-naturales,Jugos naturales,jugos verdes;jugos prensados en frío,312111,alimentos,Bebidas
+smoothies,Smoothies,licuados de fruta,312111,alimentos,Bebidas
+cafe-frio,Café frío,cold brew,312111,alimentos,Bebidas
+tepache,Tepache,tepache artesanal,312111,alimentos,Bebidas
+pulque,Pulque,pulque curado,312111,alimentos,Bebidas
+vino-mexicano,Vino mexicano,vino de Baja California;vino tinto,312111,alimentos,Bebidas
+tequila-artesanal,Tequila artesanal,tequila,312111,alimentos,Bebidas
+raicilla,Raicilla,,312111,alimentos,Bebidas
+licores-de-frutas,Licores de frutas,licor artesanal;rompope,312111,alimentos,Bebidas
+bebidas-energeticas-naturales,Bebidas energéticas naturales,bebida energética,312111,alimentos,Bebidas
+agua-alcalina,Agua alcalina,agua purificada,312111,alimentos,Bebidas
+chocolate-caliente,Chocolate caliente,chocolate de agua,312111,alimentos,Bebidas
+bubble-tea,Bubble tea,té de burbujas;tapioca,312111,alimentos,Bebidas
+maquillaje,Maquillaje,cosméticos;labiales,465111,cuidado_personal,Belleza
+skincare-coreano,Skincare coreano,cosmética coreana;k beauty,465111,cuidado_personal,Belleza
+serum-facial,Sérum facial,serum;sérum de vitamina c,465111,cuidado_personal,Belleza
+bloqueador-solar,Bloqueador solar,protector solar,465111,cuidado_personal,Belleza
+crema-corporal,Crema corporal,crema hidratante,465111,cuidado_personal,Belleza
+aceites-esenciales,Aceites esenciales,aceite esencial;aromaterapia,465111,cuidado_personal,Belleza
+shampoo-solido,Shampoo sólido,champú sólido,465111,cuidado_personal,Belleza
+productos-para-barba,Productos para barba,aceite para barba;bálsamo para barba,465111,cuidado_personal,Belleza
+tintes-para-cabello,Tintes para cabello,tinte;decolorante,465111,cuidado_personal,Belleza
+pestanas-postizas,Pestañas postizas,pestañas;extensiones de pestañas,465111,cuidado_personal,Belleza
+brochas-de-maquillaje,Brochas de maquillaje,pinceles de maquillaje,465111,cuidado_personal,Belleza
+esmaltes-de-unas,Esmaltes de uñas,barniz de uñas,465111,cuidado_personal,Belleza
+productos-para-rizos,Productos para rizos,método curly;crema para rizos,465111,cuidado_personal,Belleza
+exfoliantes-corporales,Exfoliantes corporales,exfoliante de café,465111,cuidado_personal,Belleza
+sales-de-bano,Sales de baño,bombas de baño,465111,cuidado_personal,Belleza
+desodorante-natural,Desodorante natural,desodorante sin aluminio,465111,cuidado_personal,Belleza
+perfumes-artesanales,Perfumes artesanales,perfume,465111,cuidado_personal,Belleza
+mascarillas-faciales,Mascarillas faciales,mascarilla de arcilla,465111,cuidado_personal,Belleza
+extensiones-de-cabello,Extensiones de cabello,extensiones;pelucas,812110,cuidado_personal,Belleza
+microblading,Microblading,cejas,812110,cuidado_personal,Belleza
+lifting-de-pestanas,Lifting de pestañas,rizado de pestañas,812110,cuidado_personal,Belleza
+depilacion-con-cera,Depilación con cera,depilación;cera depilatoria,812110,cuidado_personal,Belleza
+maquillaje-para-eventos,Maquillaje para eventos,maquillista,812110,cuidado_personal,Belleza
+barberia,Barbería,corte de cabello para hombre,812110,cuidado_personal,Belleza
+masajes,Masajes,spa;masaje relajante,812110,cuidado_personal,Belleza
+peinados-para-fiesta,Peinados para fiesta,peinados,812110,cuidado_personal,Belleza
+ropa-de-dama,Ropa de dama,ropa para mujer;blusas,463211,vestido_calzado,Ropa
+ropa-de-caballero,Ropa de caballero,ropa para hombre;camisas,463211,vestido_calzado,Ropa
+vestidos-de-fiesta,Vestidos de fiesta,vestidos de noche,463211,vestido_calzado,Ropa
+ropa-interior,Ropa interior,lencería;brasieres,463211,vestido_calzado,Ropa
+pijamas,Pijamas,ropa de dormir,463211,vestido_calzado,Ropa
+trajes-de-bano,Trajes de baño,bikinis;ropa de playa,463211,vestido_calzado,Ropa
+pants,Pants,conjuntos deportivos,463211,vestido_calzado,Ropa
+sudaderas,Sudaderas,hoodies,463211,vestido_calzado,Ropa
+chamarras,Chamarras,chaquetas,463211,vestido_calzado,Ropa
+jeans,Jeans,pantalones de mezclilla,463211,vestido_calzado,Ropa
+ropa-de-talla-grande,Ropa de talla grande,tallas extra;curvy,463211,vestido_calzado,Ropa
+uniformes-escolares,Uniformes escolares,uniformes,463211,vestido_calzado,Ropa
+uniformes-medicos,Uniformes médicos,filipinas;scrubs,463211,vestido_calzado,Ropa
+ropa-de-trabajo,Ropa de trabajo,ropa industrial,463211,vestido_calzado,Ropa
+ropa-bordada,Ropa bordada,blusas bordadas;ropa típica,463211,vestido_calzado,Ropa
+rebozos,Rebozos,rebozo,463211,vestido_calzado,Ropa
+guayaberas,Guayaberas,guayabera,463211,vestido_calzado,Ropa
+ropa-para-yoga,Ropa para yoga,leggings;mallas,463211,vestido_calzado,Ropa
+calcetines-estampados,Calcetines estampados,calcetines,463211,vestido_calzado,Ropa
+ropa-con-estampado-personalizado,Ropa con estampado personalizado,sublimación;playeras personalizadas,463211,vestido_calzado,Ropa
+botas-vaqueras,Botas vaqueras,botas,463211,vestido_calzado,Ropa
+sandalias,Sandalias,chanclas,463211,vestido_calzado,Ropa
+zapatos-de-piel,Zapatos de piel,calzado de piel,463211,vestido_calzado,Ropa
+botines,Botines,botas de mujer,463211,vestido_calzado,Ropa
+zapatos-para-nina,Zapatos para niña,calzado infantil,463211,vestido_calzado,Ropa
+tenis-de-segunda-mano,Tenis de segunda mano,tenis usados;sneakers usados,463211,vestido_calzado,Ropa
+ropa-vintage,Ropa vintage,ropa retro,463211,vestido_calzado,Ropa
+disfraces,Disfraces,disfraces para adulto;cosplay,463211,vestido_calzado,Ropa
+relojes,Relojes,reloj de pulso,463310,cuidado_personal,Accesorios
+aretes,Aretes,aretes de plata;arracadas,463310,cuidado_personal,Accesorios
+collares,Collares,cadenas;dijes,463310,cuidado_personal,Accesorios
+pulseras,Pulseras,brazaletes,463310,cuidado_personal,Accesorios
+anillos,Anillos,anillos de plata,463310,cuidado_personal,Accesorios
+joyeria-de-plata,Joyería de plata,plata de Taxco,463310,cuidado_personal,Accesorios
+bisuteria,Bisutería,bisutería fina,463310,cuidado_personal,Accesorios
+accesorios-para-cabello,Accesorios para cabello,pinzas para cabello;diademas,463310,cuidado_personal,Accesorios
+carteras,Carteras,billeteras,463310,cuidado_personal,Accesorios
+mochilas,Mochilas,backpacks,463310,cuidado_personal,Accesorios
+cinturones,Cinturones,cinturones de piel,463310,cuidado_personal,Accesorios
+bolsas-de-piel,Bolsas de piel,bolsos;bolsas de mano,463310,cuidado_personal,Accesorios
+sombreros,Sombreros,sombrero de palma,463310,cuidado_personal,Accesorios
+bufandas,Bufandas,pashminas,463310,cuidado_personal,Accesorios
+lentes-de-lectura,Lentes de lectura,lentes,463310,cuidado_personal,Accesorios
+cojines-decorativos,Cojines decorativos,cojines,466111,vivienda,Hogar
+cortinas,Cortinas,persianas,466111,vivienda,Hogar
+tapetes,Tapetes,alfombras,466111,vivienda,Hogar
+cuadros-decorativos,Cuadros decorativos,arte para pared;pinturas,466111,vivienda,Hogar
+espejos-decorativos,Espejos decorativos,espejos,466111,vivienda,Hogar
+lamparas,Lámparas,lámparas de mesa;iluminación,466111,vivienda,Hogar
+macetas,Macetas,macetas de barro,466111,vivienda,Hogar
+organizadores,Organizadores,cajas organizadoras,466111,vivienda,Hogar
+repisas-flotantes,Repisas flotantes,repisas,466111,vivienda,Hogar
+muebles-de-jardin,Muebles de jardín,muebles para exterior,466111,vivienda,Hogar
+colchones,Colchones,colchón,466111,vivienda,Hogar
+sabanas,Sábanas,ropa de cama;edredones,466111,vivienda,Hogar
+toallas,Toallas,toallas de baño,466111,vivienda,Hogar
+vajillas,Vajillas,platos;vajilla de cerámica,466111,vivienda,Hogar
+talavera,Talavera,cerámica de Talavera,466111,vivienda,Hogar
+utensilios-de-cocina,Utensilios de cocina,sartenes;ollas,466111,vivienda,Hogar
+vasos-y-tazas-personalizadas,Vasos y tazas personalizadas,tazas,466111,vivienda,Hogar
+articulos-de-barro,Artículos de barro,cazuelas de barro;jarros,466111,vivienda,Hogar
+decoracion-navidena,Decoración navideña,adornos navideños;árbol de navidad,466111,vivienda,Hogar
+hamacas,Hamacas,hamaca,466111,vivienda,Hogar
+muebles-de-herreria,Muebles de herrería,herrería,466111,vivienda,Hogar
+muebles-reciclados,Muebles reciclados,muebles de palet,466111,vivienda,Hogar
+articulos-para-cocina,Artículos para cocina,accesorios de cocina,466111,vivienda,Hogar
+filtros-de-agua,Filtros de agua,purificador de agua,466111,vivienda,Hogar
+paneles-solares,Paneles solares,calentador solar,466111,vivienda,Hogar
+detergente-ecologico,Detergente ecológico,detergente biodegradable,465912,limpieza_cuidado_casa,Hogar
+jabon-para-trastes,Jabón para trastes,lavatrastes,465912,limpieza_cuidado_casa,Hogar
+aromatizantes,Aromatizantes,difusores de aroma;ambientadores,465912,limpieza_cuidado_casa,Hogar
+desinfectantes,Desinfectantes,cloro;gel antibacterial,465912,limpieza_cuidado_casa,Hogar
+bolsas-biodegradables,Bolsas biodegradables,bolsas compostables,465912,limpieza_cuidado_casa,Hogar
+insecticida-natural,Insecticida natural,repelente,465912,limpieza_cuidado_casa,Hogar
+escobas-y-trapeadores,Escobas y trapeadores,artículos de limpieza,465912,limpieza_cuidado_casa,Hogar
+servicio-de-limpieza,Servicio de limpieza,limpieza de casas,465912,limpieza_cuidado_casa,Hogar
+suculentas,Suculentas,cactus;cactáceas,466410,vivienda,Jardín
+bonsais,Bonsáis,bonsai,466410,vivienda,Jardín
+semillas,Semillas,semillas de hortalizas,466410,vivienda,Jardín
+abono-organico,Abono orgánico,composta;humus de lombriz,466410,vivienda,Jardín
+huertos-urbanos,Huertos urbanos,huerto en casa,466410,vivienda,Jardín
+arboles-frutales,Árboles frutales,plantas frutales,466410,vivienda,Jardín
+orquideas,Orquídeas,orquídea,466410,vivienda,Jardín
+pasto-sintetico,Pasto sintético,pasto artificial,466410,vivienda,Jardín
+ropa-para-perro,Ropa para perro,suéteres para perro,465912,limpieza_cuidado_casa,Mascotas
+camas-para-mascotas,Camas para mascotas,camas para perro,465912,limpieza_cuidado_casa,Mascotas
+collares-para-perro,Collares para perro,correas;pecheras,465912,limpieza_cuidado_casa,Mascotas
+juguetes-para-perro,Juguetes para perro,mordederas,465912,limpieza_cuidado_casa,Mascotas
+arena-para-gato,Arena para gato,arena sanitaria,465912,limpieza_cuidado_casa,Mascotas
+rascadores-para-gato,Rascadores para gato,rascador,465912,limpieza_cuidado_casa,Mascotas
+premios-para-perro,Premios para perro,snacks para perro;galletas para perro,465912,limpieza_cuidado_casa,Mascotas
+peceras,Peceras,acuarios;peces,465912,limpieza_cuidado_casa,Mascotas
+alimento-para-aves,Alimento para aves,alpiste,465912,limpieza_cuidado_casa,Mascotas
+estetica-canina,Estética canina,baño para perros;grooming,465912,limpieza_cuidado_casa,Mascotas
+paseo-de-perros,Paseo de perros,paseador de perros,465912,limpieza_cuidado_casa,Mascotas
+peluches,Peluches,muñecos de peluche,465311,educacion_esparcimiento,Niños
+munecas,Muñecas,muñecas de trapo,465311,educacion_esparcimiento,Niños
+juguetes-de-madera,Juguetes de madera,juguetes artesanales,465311,educacion_esparcimiento,Niños
+rompecabezas,Rompecabezas,puzzles,465311,educacion_esparcimiento,Niños
+juegos-de-mesa,Juegos de mesa,juegos de tablero,465311,educacion_esparcimiento,Niños
+bloques-de-construccion,Bloques de construcción,bloques armables,465311,educacion_esparcimiento,Niños
+juguetes-montessori,Juguetes Montessori,material Montessori,465311,educacion_esparcimiento,Niños
+carriolas,Carriolas,carreolas,465311,educacion_esparcimiento,Niños
+panales-de-tela,Pañales de tela,pañales ecológicos,465311,educacion_esparcimiento,Niños
+accesorios-para-bebe,Accesorios para bebé,artículos para bebé,465311,educacion_esparcimiento,Niños
+mochilas-escolares,Mochilas escolares,mochilas para niños,465311,educacion_esparcimiento,Niños
+fiestas-infantiles,Fiestas infantiles,animación de fiestas,465311,educacion_esparcimiento,Niños
+libros-infantiles,Libros infantiles,cuentos,465311,educacion_esparcimiento,Niños
+bicicletas-para-ninos,Bicicletas para niños,bicicleta infantil,465311,educacion_esparcimiento,Niños
+disfraces-infantiles,Disfraces infantiles,disfraces para niños,465311,educacion_esparcimiento,Niños
+agendas,Agendas,planners;agendas personalizadas,465311,educacion_esparcimiento,Papelería
+libretas-artesanales,Libretas artesanales,cuadernos,465311,educacion_esparcimiento,Papelería
+stickers,Stickers,calcomanías;pegatinas,465311,educacion_esparcimiento,Papelería
+invitaciones-personalizadas,Invitaciones personalizadas,invitaciones de boda;invitaciones digitales,465311,educacion_esparcimiento,Papelería
+material-de-arte,Material de arte,pinturas acrílicas;acuarelas,465311,educacion_esparcimiento,Papelería
+utiles-escolares,Útiles escolares,lista de útiles,465311,educacion_esparcimiento,Papelería
+sellos-personalizados,Sellos personalizados,sellos de goma,465311,educacion_esparcimiento,Papelería
+tarjetas-de-presentacion,Tarjetas de presentación,tarjetas,465311,educacion_esparcimiento,Papelería
+etiquetas-personalizadas,Etiquetas personalizadas,etiquetas,465311,educacion_esparcimiento,Papelería
+libros-usados,Libros usados,libros de segunda mano,465311,educacion_esparcimiento,Papelería
+cajas-de-regalo,Cajas de regalo,regalos personalizados,465912,educacion_esparcimiento,Regalos
+desayunos-sorpresa,Desayunos sorpresa,desayuno a domicilio,465912,educacion_esparcimiento,Regalos
+globos,Globos,arreglos de globos,465912,educacion_esparcimiento,Regalos
+fotos-impresas,Fotos impresas,impresión de fotos,465912,educacion_esparcimiento,Regalos
+rompecabezas-personalizados,Rompecabezas personalizados,puzzle personalizado,465912,educacion_esparcimiento,Regalos
+llaveros-personalizados,Llaveros personalizados,llaveros,465912,educacion_esparcimiento,Regalos
+articulos-de-resina,Artículos de resina,resina epóxica;llaveros de resina,465912,educacion_esparcimiento,Regalos
+recuerdos-para-boda,Recuerdos para boda,souvenirs;recuerditos,465912,educacion_esparcimiento,Regalos
+canastas-navidenas,Canastas navideñas,canasta de regalo,465912,educacion_esparcimiento,Regalos
+ramos-de-flores,Ramos de flores,flores a domicilio;rosas,465912,educacion_esparcimiento,Regalos
+renta-de-mobiliario-para-fiestas,Renta de mobiliario para fiestas,renta de sillas y mesas,532282,educacion_esparcimiento,Eventos
+mesas-de-dulces,Mesas de dulces,candy bar,532282,educacion_esparcimiento,Eventos
+banquetes,Banquetes,catering,532282,educacion_esparcimiento,Eventos
+fotografia-de-eventos,Fotografía de eventos,fotógrafo,532282,educacion_esparcimiento,Eventos
+dj-para-fiestas,DJ para fiestas,sonido para fiestas,532282,educacion_esparcimiento,Eventos
+inflables,Inflables,brincolines,532282,educacion_esparcimiento,Eventos
+pasteles-de-boda,Pasteles de boda,pastel de bodas,532282,educacion_esparcimiento,Eventos
+pinatas,Piñatas,piñata,532282,educacion_esparcimiento,Eventos
+centros-de-mesa,Centros de mesa,arreglos de mesa,532282,educacion_esparcimiento,Eventos
+renta-de-vestidos,Renta de vestidos,vestidos en renta,532282,educacion_esparcimiento,Eventos
+proteina-en-polvo,Proteína en polvo,proteína whey,464113,salud,Salud
+vitaminas,Vitaminas,multivitamínico,464113,salud,Salud
+colageno,Colágeno,colágeno hidrolizado,464113,salud,Salud
+productos-herbolarios,Productos herbolarios,remedios naturales;herbolaria,464113,salud,Salud
+aparatos-ortopedicos,Aparatos ortopédicos,fajas;rodilleras,464113,salud,Salud
+cubrebocas,Cubrebocas,mascarillas,464113,salud,Salud
+basculas,Básculas,báscula digital,464113,salud,Salud
+termometros,Termómetros,oxímetro,464113,salud,Salud
+bicicletas,Bicicletas,bici;bicicleta de montaña,465312,educacion_esparcimiento,Deportes
+pesas,Pesas,mancuernas;equipo de gimnasio,465312,educacion_esparcimiento,Deportes
+tapetes-de-yoga,Tapetes de yoga,mat de yoga,465312,educacion_esparcimiento,Deportes
+balones,Balones,balón de fútbol,465312,educacion_esparcimiento,Deportes
+articulos-de-pesca,Artículos de pesca,cañas de pescar,465312,educacion_esparcimiento,Deportes
+equipo-de-camping,Equipo de camping,casas de campaña,465312,educacion_esparcimiento,Deportes
+patinetas,Patinetas,skateboard,465312,educacion_esparcimiento,Deportes
+patines,Patines,patines en línea,465312,educacion_esparcimiento,Deportes
+raquetas-de-padel,Raquetas de pádel,pádel,465312,educacion_esparcimiento,Deportes
+articulos-de-box,Artículos de box,guantes de box,465312,educacion_esparcimiento,Deportes
+clases-de-baile,Clases de baile,clases de zumba,465312,educacion_esparcimiento,Deportes
+entrenador-personal,Entrenador personal,coach fitness,465312,educacion_esparcimiento,Deportes
+audifonos,Audífonos,audífonos inalámbricos;earbuds,466312,educacion_esparcimiento,Tecnología
+celulares-reacondicionados,Celulares reacondicionados,celulares usados,466312,educacion_esparcimiento,Tecnología
+smartwatch,Smartwatch,reloj inteligente,466312,educacion_esparcimiento,Tecnología
+bocinas-bluetooth,Bocinas bluetooth,bocinas,466312,educacion_esparcimiento,Tecnología
+teclados-mecanicos,Teclados mecánicos,teclados,466312,educacion_esparcimiento,Tecnología
+laptops-usadas,Laptops usadas,computadoras usadas,466312,educacion_esparcimiento,Tecnología
+mica-para-celular,Mica para celular,protector de pantalla,466312,educacion_esparcimiento,Tecnología
+reparacion-de-celulares,Reparación de celulares,servicio técnico de celulares,466312,educacion_esparcimiento,Tecnología
+camaras-de-seguridad,Cámaras de seguridad,cámaras wifi,466312,educacion_esparcimiento,Tecnología
+luces-led,Luces led,tiras led,466312,educacion_esparcimiento,Tecnología
+consolas-de-videojuegos,Consolas de videojuegos,videojuegos,466312,educacion_esparcimiento,Tecnología
+drones,Drones,dron,466312,educacion_esparcimiento,Tecnología
+memorias-usb,Memorias usb,discos duros,466312,educacion_esparcimiento,Tecnología
+alebrijes,Alebrijes,alebrije,339999,educacion_esparcimiento,Artesanías
+textiles-bordados,Textiles bordados,bordados a mano,339999,educacion_esparcimiento,Artesanías
+artesanias-de-barro-negro,Artesanías de barro negro,barro negro,339999,educacion_esparcimiento,Artesanías
+cesteria,Cestería,canastas tejidas,339999,educacion_esparcimiento,Artesanías
+tejido-a-crochet,Tejido a crochet,amigurumis;crochet,339999,educacion_esparcimiento,Artesanías
+macrame,Macramé,tapices de macramé,339999,educacion_esparcimiento,Artesanías
+artesanias-huicholes,Artesanías huicholes,arte wixárika;chaquira,339999,educacion_esparcimiento,Artesanías
+ceramica-artesanal,Cerámica artesanal,cerámica,339999,educacion_esparcimiento,Artesanías
+articulos-de-cuero,Artículos de cuero,marroquinería,339999,educacion_esparcimiento,Artesanías
+velas-artesanales-de-cera-de-abeja,Velas artesanales de cera de abeja,velas de cera de abeja,339999,educacion_esparcimiento,Artesanías
+juguetes-tradicionales-mexicanos,Juguetes tradicionales mexicanos,baleros;trompos,339999,educacion_esparcimiento,Artesanías
+papel-picado,Papel picado,papel picado personalizado,339999,educacion_esparcimiento,Artesanías
+refacciones-para-auto,Refacciones para auto,autopartes,468211,transporte,Autos
+accesorios-para-auto,Accesorios para auto,accesorios automotrices,468211,transporte,Autos
+llantas,Llantas,neumáticos,468211,transporte,Autos
+lavado-de-autos,Lavado de autos,autolavado,468211,transporte,Autos
+aceite-para-motor,Aceite para motor,lubricantes,468211,transporte,Autos
+refacciones-para-moto,Refacciones para moto,accesorios para moto,468211,transporte,Autos
+cascos-para-moto,Cascos para moto,casco,468211,transporte,Autos
+polarizado-de-autos,Polarizado de autos,polarizado,468211,transporte,Autos
+clases-de-ingles,Clases de inglés,cursos de inglés,561990,educacion_esparcimiento,Servicios
+clases-de-regularizacion,Clases de regularización,asesorías escolares,561990,educacion_esparcimiento,Servicios
+diseno-de-logotipos,Diseño de logotipos,diseño gráfico,561990,educacion_esparcimiento,Servicios
+manejo-de-redes-sociales,Manejo de redes sociales,community manager,561990,educacion_esparcimiento,Servicios
+costura-y-arreglos-de-ropa,Costura y arreglos de ropa,costurera,561990,educacion_esparcimiento,Servicios
+mantenimiento-de-aires-acondicionados,Mantenimiento de aires acondicionados,minisplit,561990,educacion_esparcimiento,Servicios
+fumigacion,Fumigación,control de plagas,561990,educacion_esparcimiento,Servicios
+mudanzas,Mudanzas,fletes,561990,educacion_esparcimiento,Servicios
