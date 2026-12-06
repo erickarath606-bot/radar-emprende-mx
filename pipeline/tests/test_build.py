@@ -72,3 +72,13 @@ def test_termino_libre_de_la_cola(tmp_path: Path, fake_sources, monkeypatch):
     build.main(limit=0, only=None, out=tmp_path)
     assert (tmp_path / "products" / "llaveros-de-resina.json").exists()
     assert acked == ["Llaveros de resina"]
+
+
+def test_la_cola_tiene_tope_por_noche(tmp_path: Path, fake_sources, monkeypatch):
+    terms = [f"producto {i}" for i in range(build.MAX_FREE_PER_RUN + 5)]
+    monkeypatch.setattr(build.queue, "pull", lambda: terms)
+    acked = []
+    monkeypatch.setattr(build.queue, "ack", lambda t: acked.extend(t))
+    build.main(limit=0, only=None, out=tmp_path)
+    # Solo se procesan y se quitan de la cola los primeros; el resto espera a la noche siguiente.
+    assert acked == terms[: build.MAX_FREE_PER_RUN]

@@ -155,10 +155,14 @@ def _pick(catalog: pd.DataFrame, out: Path, limit: int | None, only: list[str] |
     return ordered if limit is None else ordered.head(limit)
 
 
+# Con la pausa de Trends (8 s + reintentos), 40 términos libres caben holgados en la tanda nocturna.
+MAX_FREE_PER_RUN = 40
+
+
 def main(limit: int | None, only: list[str] | None, out: Path) -> None:
     catalog = pd.read_csv(CATALOG_CSV, dtype=str).fillna("")
     known = set(catalog["slug"])
-    free = [t for t in queue.pull() if slugify(t) and slugify(t) not in known]
+    free = [t for t in queue.pull() if slugify(t) and slugify(t) not in known][:MAX_FREE_PER_RUN]
     for term in free:
         log.info("Término libre: %s", term)
         _write(out / "products" / f"{slugify(term)}.json", report(slugify(term), term.strip(), term, "gasto_total"))
