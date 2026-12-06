@@ -54,6 +54,8 @@ def _reason(f: dict[str, float], score: float) -> str:
         return "brecha_digital"
     if f.get("competition", NEUTRAL) > 0.70:
         return "mucha_competencia"
+    if "competition" not in f:
+        return "sin_datos_competencia"
     if score >= HUECO_REAL_MIN:
         return "hueco_real"
     return "mercado_normal"

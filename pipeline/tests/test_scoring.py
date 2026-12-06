@@ -76,3 +76,11 @@ def test_competencia_none_por_estado_cuenta_como_media():
     args["competition"] = comp
     r = opportunity(**args)
     assert len(r) == 32
+
+
+def test_sin_datos_de_competencia_no_hay_hueco_real():
+    args = _base()
+    args["competition"] = None
+    r = opportunity(**args)
+    assert all(x["reason"] != "hueco_real" for x in r)
+    assert r[0]["reason"] == "sin_datos_competencia"
