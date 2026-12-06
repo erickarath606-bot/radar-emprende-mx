@@ -12,6 +12,9 @@ export interface Env extends Secrets {
 const MIN_LEN = 2
 const MAX_LEN = 60
 const CACHE_TTL = 86_400
+const DEGRADED_TTL = 3_600 // si faltó alguna fuente, se vuelve a intentar en una hora
+// Cada búsqueda nueva gasta ~100 unidades de YouTube (10 000 al día) y ~36 llamadas externas.
+const DAILY_BUILDS = 80
 const RATE_LIMIT = 20
 const HOUR = 3_600
 // Productos que el sitio no analiza; se comparan por palabra completa ya normalizada.
@@ -30,10 +33,33 @@ function reply(body: unknown, status: number, headers: Record<string, string>): 
   return Response.json(body, { status, headers: { ...headers, 'Cache-Control': 'no-store' } })
 }
 
+// Solo letras (con acentos), números, espacios y . - ' ; al menos una letra. Lo que pasa se publica.
+const TERM_SHAPE = /^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ .\-']+$/
+const HAS_LETTER = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/
+
+/** KV puede fallar o agotar su cuota diaria: contar y encolar nunca debe tumbar la respuesta. */
+async function safely<T>(work: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await work()
+  } catch {
+    return fallback
+  }
+}
+
 async function bump(kv: KVNamespace, key: string, ttl?: number): Promise<number> {
-  const n = Number((await kv.get(key)) ?? 0) + 1
-  await kv.put(key, String(n), ttl ? { expirationTtl: ttl } : undefined)
-  return n
+  return safely(async () => {
+    const n = Number((await kv.get(key)) ?? 0) + 1
+    await kv.put(key, String(n), ttl ? { expirationTtl: ttl } : undefined)
+    return n
+  }, 0)
+}
+
+async function enqueue(kv: KVNamespace, key: string, text: string): Promise<void> {
+  await safely(async () => {
+    const { metadata } = await kv.getWithMetadata<{ n?: number; t?: number; text?: string }>(`q:${key}`)
+    const n = (metadata?.n ?? 0) + 1
+    await kv.put(`q:${key}`, String(n), { metadata: { n, t: metadata?.t ?? Date.now(), text: metadata?.text ?? text } })
+  }, undefined)
 }
 
 function today(): string {
@@ -65,7 +91,7 @@ async function build(term: string, env: Env) {
     trends: null,
     marketplace: ml.status === 'fulfilled' ? ml.value : null,
     competition: counts
-      ? { byState: Object.fromEntries(Object.entries(counts).map(([st, n]) => [st, { count: n, per100k: per100k?.[st] ?? null }])) }
+      ? { byState: Object.fromEntries(Object.keys(POPULATION).map((st) => [st, { count: counts[st] ?? null, per100k: per100k?.[st] ?? null }])) }
       : null,
     social: yt.status === 'fulfilled' ? yt.value : null,
     opportunity: opportunity(null, POPULATION, SPEND, INTERNET, per100k),
@@ -75,34 +101,49 @@ async function build(term: string, env: Env) {
   }
 }
 
+async function handle(request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
+  const url = new URL(request.url)
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET' } })
+  if (url.pathname !== '/api/live' || request.method !== 'GET') return reply({ error: 'Ruta no encontrada.' }, 404, headers)
+
+  const term = (url.searchParams.get('q') ?? '').replace(/\s+/g, ' ').trim()
+  const key = normalize(term)
+  if (term.length < MIN_LEN || term.length > MAX_LEN) {
+    return reply({ error: `Escribe entre ${MIN_LEN} y ${MAX_LEN} caracteres.` }, 400, headers)
+  }
+  if (!TERM_SHAPE.test(term) || !HAS_LETTER.test(term)) {
+    return reply({ error: 'Usa solo letras, números y espacios.' }, 400, headers)
+  }
+  if (key.split(/[\s.\-']+/).some((w) => BLOCKED.has(w))) {
+    return reply({ error: 'No analizamos ese tipo de producto.' }, 400, headers)
+  }
+
+  const cached = await safely(() => env.RADAR_CACHE.get(`live:${key}`), null)
+  if (cached) return new Response(cached, { headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'sin-ip'
+  const hour = Math.floor(Date.now() / 1000 / HOUR)
+  if ((await bump(env.RADAR_CACHE, `rl:${ip}:${hour}`, HOUR * 2)) > RATE_LIMIT) {
+    return reply({ error: 'Hiciste muchas búsquedas nuevas. Espera una hora o elige un producto del catálogo.' }, 429, headers)
+  }
+  if ((await bump(env.RADAR_CACHE, `budget:${today()}`, 2 * 86_400)) > DAILY_BUILDS) {
+    return reply({ error: 'La búsqueda en vivo llegó a su límite de hoy. Tu producto queda anotado si lo buscas mañana; mientras, elige uno del catálogo.' }, 429, headers)
+  }
+  await enqueue(env.RADAR_QUEUE, key, term)
+
+  const report = await build(term, env)
+  const ttl = report.missing.length ? DEGRADED_TTL : CACHE_TTL
+  await safely(() => env.RADAR_CACHE.put(`live:${key}`, JSON.stringify(report), { expirationTtl: ttl }), undefined)
+  return reply(report, 200, headers)
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url)
     const headers = cors(request.headers.get('Origin'), env)
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET' } })
-    if (url.pathname !== '/api/live' || request.method !== 'GET') return reply({ error: 'Ruta no encontrada.' }, 404, headers)
-
-    const term = (url.searchParams.get('q') ?? '').replace(/\s+/g, ' ').trim()
-    const key = normalize(term)
-    if (term.length < MIN_LEN || term.length > MAX_LEN) {
-      return reply({ error: `Escribe entre ${MIN_LEN} y ${MAX_LEN} caracteres.` }, 400, headers)
+    try {
+      return await handle(request, env, headers)
+    } catch {
+      return reply({ error: 'La búsqueda en vivo no respondió. Intenta de nuevo en unos minutos.' }, 503, headers)
     }
-    if (key.split(' ').some((w) => BLOCKED.has(w))) {
-      return reply({ error: 'No analizamos ese tipo de producto.' }, 400, headers)
-    }
-
-    const ip = request.headers.get('CF-Connecting-IP') ?? 'sin-ip'
-    const hour = Math.floor(Date.now() / 1000 / HOUR)
-    if ((await bump(env.RADAR_CACHE, `rl:${ip}:${hour}`, HOUR * 2)) > RATE_LIMIT) {
-      return reply({ error: 'Hiciste muchas búsquedas nuevas. Espera una hora o elige un producto del catálogo.' }, 429, headers)
-    }
-    await bump(env.RADAR_QUEUE, `q:${key}`)
-
-    const cached = await env.RADAR_CACHE.get(`live:${key}`)
-    if (cached) return new Response(cached, { headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
-
-    const report = await build(term, env)
-    await env.RADAR_CACHE.put(`live:${key}`, JSON.stringify(report), { expirationTtl: CACHE_TTL })
-    return reply(report, 200, headers)
   },
 }

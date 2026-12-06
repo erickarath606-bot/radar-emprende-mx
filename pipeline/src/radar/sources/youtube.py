@@ -29,6 +29,6 @@ def fetch(term: str) -> dict | None:
                 v.raise_for_status()
                 views = sum(int(i.get("statistics", {}).get("viewCount", 0)) for i in v.json().get("items", []))
     except (httpx.HTTPError, KeyError, ValueError) as exc:
-        log.warning("YouTube falló para %r: %s", term, exc)
+        log.warning("YouTube falló para %r: %s", term, type(exc).__name__)
         return None
     return {"videos": int(body.get("pageInfo", {}).get("totalResults", 0)), "views": views}

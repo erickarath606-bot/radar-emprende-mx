@@ -69,7 +69,7 @@ def fetch(term: str, pages: int = 4) -> dict | None:
                 if len(body.get("results", [])) < PAGE:
                     break
     except (httpx.HTTPError, KeyError, ValueError) as exc:
-        log.warning("Mercado Libre falló para %r: %s", term, exc)
+        log.warning("Mercado Libre falló para %r: %s", term, type(exc).__name__)
         return None
     items = [i for i in items if i.get("currency_id", "MXN") == "MXN" and i.get("price")]
     if not items:

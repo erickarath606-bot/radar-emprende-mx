@@ -13,7 +13,7 @@ const NEUTRAL = 0.5
 const HUECO_REAL_MIN = 65
 
 export function density(counts: Record<string, number>, pop: Record<string, number>): Record<string, number | null> {
-  return Object.fromEntries(Object.entries(pop).map(([st, people]) => [st, people ? ((counts[st] ?? 0) / people) * 100_000 : null]))
+  return Object.fromEntries(Object.entries(pop).map(([st, people]) => [st, people && st in counts ? (counts[st] / people) * 100_000 : null]))
 }
 
 function normalize(values: Series, log = false): Record<string, number> | null {
@@ -42,8 +42,10 @@ function reason(f: Partial<Record<Key, number>>, score: number): Reason {
   return 'mercado_normal'
 }
 
-/** Índice 0–100 por estado. Una fuente ausente reparte su peso entre las demás. */
+/** Índice 0–100 por estado. Una fuente ausente reparte su peso entre las demás.
+ *  Sin interés ni competencia solo mediría población y gasto (igual para todo producto): no hay índice. */
 export function opportunity(interest: Series, pop: Series, spend: Series, internet: Series, competition: Series): Opportunity[] {
+  if (!interest && !competition) return []
   const norm: Record<Key, Record<string, number> | null> = {
     interest: normalize(interest),
     pop: normalize(pop, true),

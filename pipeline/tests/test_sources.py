@@ -149,3 +149,17 @@ def test_trends_error_devuelve_none(monkeypatch):
     monkeypatch.setattr(trends, "PAUSE_SECONDS", 0)
     monkeypatch.setattr(trends, "RETRY_SECONDS", 0)
     assert trends.fetch("velas") is None
+
+
+@respx.mock
+def test_denue_codifica_la_diagonal(monkeypatch):
+    monkeypatch.setenv("DENUE_TOKEN", "k")
+    route = respx.get(url__startswith=denue.BASE).mock(return_value=httpx.Response(200, json=[]))
+    denue.fetch("x/../otra")
+    assert all("x%2F..%2Fotra" in str(c.request.url.raw_path) for c in route.calls)
+
+
+def test_los_logs_no_muestran_urls_con_llaves():
+    import logging
+    from radar import build  # noqa: F401  configura los loggers al importar
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING

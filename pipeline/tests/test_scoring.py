@@ -19,7 +19,7 @@ def test_density_sin_poblacion():
 
 
 def test_density_estado_sin_negocios_es_cero():
-    d = density({}, {"COL": 731_391})
+    d = density({"COL": 0}, {"COL": 731_391})
     assert d["COL"] == 0.0
 
 
@@ -84,3 +84,15 @@ def test_sin_datos_de_competencia_no_hay_hueco_real():
     r = opportunity(**args)
     assert all(x["reason"] != "hueco_real" for x in r)
     assert r[0]["reason"] == "sin_datos_competencia"
+
+
+def test_sin_interes_ni_competencia_no_hay_indice():
+    from radar.scoring import opportunity
+    pop = {s.code: 1_000_000 for s in __import__("radar.states", fromlist=["STATES"]).STATES}
+    assert opportunity(None, pop, pop, pop, None) == []
+
+
+def test_estado_que_no_respondio_no_cuenta_como_cero_negocios():
+    from radar.scoring import density
+    d = density({"HGO": 10}, {"HGO": 100_000, "QRO": 100_000})
+    assert d == {"HGO": 10.0, "QRO": None}

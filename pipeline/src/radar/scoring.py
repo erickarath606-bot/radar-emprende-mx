@@ -20,9 +20,9 @@ Series = dict[str, float | None] | None
 
 
 def density(counts: dict[str, int], pop: dict[str, int]) -> dict[str, float | None]:
-    """Negocios por cada 100 mil habitantes; None si no hay población."""
+    """Negocios por cada 100 mil habitantes; None si no hay población o el estado no respondió."""
     return {
-        state: (counts.get(state, 0) / people * 100_000 if people else None)
+        state: (counts[state] / people * 100_000 if people and state in counts else None)
         for state, people in pop.items()
     }
 
@@ -64,7 +64,13 @@ def _reason(f: dict[str, float], score: float) -> str:
 def opportunity(
     interest: Series, pop: Series, spend: Series, internet: Series, competition: Series
 ) -> list[dict]:
-    """Índice 0–100 por estado. Una fuente en None reparte su peso entre las demás."""
+    """Índice 0–100 por estado. Una fuente en None reparte su peso entre las demás.
+
+    Sin interés ni competencia el índice solo mediría población y gasto, igual para
+    cualquier producto: en ese caso no hay índice.
+    """
+    if interest is None and competition is None:
+        return []
     norm = {
         "interest": _normalize(interest),
         "pop": _normalize(pop, log=True),

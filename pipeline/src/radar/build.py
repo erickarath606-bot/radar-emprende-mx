@@ -83,7 +83,7 @@ def report(slug: str, name: str, term: str, rubro: str) -> dict:
     competition = None
     if dn is not None:
         dens = density(dn["byState"], pop)
-        competition = {"byState": {s: {"count": dn["byState"].get(s, 0), "per100k": d} for s, d in dens.items()}}
+        competition = {"byState": {s: {"count": dn["byState"].get(s), "per100k": d} for s, d in dens.items()}}
     if ml is not None and dn is None:  # sin DENUE, la competencia en línea sustituye
         dens = density(ml["sellersByState"], pop)
     elif dn is None:
@@ -119,6 +119,10 @@ def _trend_label(yoy: float | None) -> str | None:
     return "sube" if yoy > 10 else "baja" if yoy < -10 else "estable"
 
 
+def _has_competition(rep: dict) -> bool:
+    return bool(rep.get("competition")) or bool(rep.get("marketplace"))
+
+
 def _load_reports(out: Path) -> dict[str, dict]:
     return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (out / "products").glob("*.json")}
 
@@ -137,7 +141,12 @@ def _write_indexes(catalog: pd.DataFrame, out: Path) -> None:
          if rep.get("trends") and rep["trends"].get("yoy") is not None),
         key=lambda x: x["yoy"], reverse=True)[:10]
     by_state: dict[str, list[dict]] = {}
+    in_catalog = set(catalog["slug"])
+    # Explorar compara productos del catálogo con datos de competencia: sin ella el índice
+    # solo dice qué estado es grande y rico, y un término libre no debe aparecer a otros.
     for s, rep in reports.items():
+        if s not in in_catalog or not _has_competition(rep):
+            continue
         for o in rep["opportunity"]:
             by_state.setdefault(o["state"], []).append({"slug": s, "name": rep["name"], "score": o["score"]})
     by_state = {k: sorted(v, key=lambda x: x["score"], reverse=True)[:5] for k, v in by_state.items()}
@@ -155,6 +164,15 @@ def _pick(catalog: pd.DataFrame, out: Path, limit: int | None, only: list[str] |
     return ordered if limit is None else ordered.head(limit)
 
 
+def _quiet_http() -> None:
+    """httpx registra cada URL en INFO, y las URLs llevan llaves (DENUE, YouTube)."""
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+_quiet_http()
+
+
 # Con la pausa de Trends (8 s + reintentos), 40 términos libres caben holgados en la tanda nocturna.
 MAX_FREE_PER_RUN = 40
 
@@ -162,12 +180,17 @@ MAX_FREE_PER_RUN = 40
 def main(limit: int | None, only: list[str] | None, out: Path) -> None:
     catalog = pd.read_csv(CATALOG_CSV, dtype=str).fillna("")
     known = set(catalog["slug"])
-    free = [t for t in queue.pull() if slugify(t) and slugify(t) not in known][:MAX_FREE_PER_RUN]
-    for term in free:
+    pulled = queue.pull()
+    usable = [(k, t) for k, t in pulled if queue.valid_term(t) and slugify(t) and slugify(t) not in known]
+    free = usable[:MAX_FREE_PER_RUN]
+    for _, term in free:
         log.info("Término libre: %s", term)
         _write(out / "products" / f"{slugify(term)}.json", report(slugify(term), term.strip(), term, "gasto_total"))
-    if free:
-        queue.ack(free)
+    # Lo inválido o ya del catálogo se borra de la cola; lo válido que no cupo espera a mañana.
+    waiting = {k for k, _ in usable[MAX_FREE_PER_RUN:]}
+    done = [k for k, _ in pulled if k not in waiting]
+    if done:
+        queue.ack(done)
     for r in _pick(catalog, out, limit, only).itertuples():
         log.info("Producto: %s", r.nombre)
         _write(out / "products" / f"{r.slug}.json", report(r.slug, r.nombre, r.nombre, r.rubro_enigh))
@@ -181,4 +204,5 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=ROOT.parent / "web" / "public" / "data")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    _quiet_http()
     main(args.limit, args.only, args.out)

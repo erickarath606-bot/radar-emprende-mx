@@ -108,7 +108,7 @@ export function CompetitionTab({ report }: P) {
   const per100k = Object.fromEntries(
     Object.entries(c.byState).filter(([, v]) => v.per100k !== null).map(([k, v]) => [k, v.per100k as number]),
   )
-  const rows = Object.entries(c.byState).sort((a, b) => b[1].count - a[1].count)
+  const rows = Object.entries(c.byState).sort((a, b) => (b[1].count ?? -1) - (a[1].count ?? -1))
   return (
     <div className="grid-2">
       <section className="panel">
@@ -122,7 +122,7 @@ export function CompetitionTab({ report }: P) {
             <thead><tr><th scope="col">Estado</th><th scope="col" className="num">Negocios</th><th scope="col" className="num">Por 100 mil hab.</th></tr></thead>
             <tbody>
               {rows.map(([st, v]) => (
-                <tr key={st}><td>{stateName(st)}</td><td className="num">{formatInt(v.count)}</td><td className="num">{v.per100k === null ? '—' : v.per100k.toFixed(1)}</td></tr>
+                <tr key={st}><td>{stateName(st)}</td><td className="num">{v.count === null ? '—' : formatInt(v.count)}</td><td className="num">{v.per100k === null ? '—' : v.per100k.toFixed(1)}</td></tr>
               ))}
             </tbody>
           </table>

@@ -11,6 +11,7 @@ const YT_SEARCH = 'https://www.googleapis.com/youtube/v3/search'
 const YT_VIDEOS = 'https://www.googleapis.com/youtube/v3/videos'
 const ML_PAGE = 50
 const DENUE_MAX = 1000
+const FETCH_TIMEOUT_MS = 8_000
 
 const BY_NAME = new Map(STATES.map((s) => [normalize(s.name), s.code]))
 const ALIASES: Record<string, string> = { mexico: 'MEX', 'edo. de mexico': 'MEX', edomex: 'MEX', 'distrito federal': 'CDMX', cdmx: 'CDMX', df: 'CDMX' }
@@ -33,7 +34,7 @@ export function quantile(sorted: number[], q: number): number {
 }
 
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init)
+  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
   return (await r.json()) as T
 }
@@ -70,7 +71,7 @@ export async function mercadoLibre(term: string, env: Secrets) {
 export async function denue(term: string, env: Secrets): Promise<Record<string, number>> {
   if (!env.DENUE_TOKEN) throw new Error('sin token')
   const results = await Promise.allSettled(
-    STATES.map((s) => json<unknown[]>(`${DENUE}/${encodeURIComponent(term)}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
+    STATES.map((s) => json<unknown[]>(`${DENUE}/${encodeURIComponent(term).replace(/\./g, '%2E')}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
   )
   const byState: Record<string, number> = {}
   results.forEach((r, i) => {

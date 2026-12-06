@@ -52,6 +52,7 @@ Antes de subirlo, revisa qué correo firma tus commits con `git config user.emai
    ```
 
 5. En el panel, *My Profile → API Tokens → Create Token*, usa la plantilla **Edit Cloudflare Workers** y agrega el permiso **Account → Cloudflare Pages → Edit** y **Account → Workers KV Storage → Edit**. Guarda el token; lo usarás en el paso 4. Tu *Account ID* aparece en la página principal del panel.
+6. Crea un **segundo** token, solo con **Account → Workers KV Storage → Edit**. Es el que usa el trabajo nocturno para leer la cola; como ese trabajo procesa lo que escribe cualquier visitante, no debe tener permiso para publicar el sitio.
 
 ### 3. Llaves de datos (todas gratis)
 
@@ -80,6 +81,10 @@ gh secret set CF_KV_QUEUE_ID
 ```
 
 ```powershell
+gh secret set CF_KV_API_TOKEN
+```
+
+```powershell
 gh secret set DENUE_TOKEN
 ```
 
@@ -95,7 +100,7 @@ gh secret set ML_CLIENT_ID
 gh secret set ML_CLIENT_SECRET
 ```
 
-`CF_KV_QUEUE_ID` es el `id` de `RADAR_QUEUE`. El Worker necesita las mismas llaves de datos:
+`CF_KV_QUEUE_ID` es el `id` de `RADAR_QUEUE` y `CF_KV_API_TOKEN` es el segundo token del paso 2. El Worker necesita las mismas llaves de datos:
 
 ```powershell
 cd worker; npx wrangler secret put DENUE_TOKEN; npx wrangler secret put YOUTUBE_KEY; npx wrangler secret put ML_CLIENT_ID; npx wrangler secret put ML_CLIENT_SECRET
@@ -138,5 +143,6 @@ Para generar datos de un producto en tu equipo: `uv run python -m radar.build --
 
 - Google Trends limita las consultas seguidas; por eso cada noche se actualizan 60 productos del catálogo y hasta 40 búsquedas libres.
 - Una búsqueda libre muestra al momento lo que dan Mercado Libre, DENUE y YouTube. El interés de Google y el mapa de puntos llegan a la mañana siguiente.
-- El Worker acepta 20 búsquedas nuevas por persona por hora.
+- El Worker acepta 20 búsquedas nuevas por persona por hora y 80 búsquedas nuevas al día en todo el sitio (la cuota gratuita de YouTube alcanza para unas 100). Una búsqueda que ya está en caché no cuenta.
+- Los términos libres solo pueden llevar letras, números, espacios, punto, guion y apóstrofo. Se revisan otra vez en la noche antes de publicarse, y no aparecen en «Explorar».
 - TikTok e Instagram no tienen API pública de búsquedas; el sitio enlaza a su buscador.

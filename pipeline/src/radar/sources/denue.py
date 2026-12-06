@@ -25,13 +25,13 @@ def fetch(term: str) -> dict | None:
     ok = 0
     with httpx.Client(timeout=30) as client:
         for s in STATES:
-            url = f"{BASE}/{quote(term)}/{s.inegi}/1/{MAX_PER_STATE}/{token}"
+            url = f"{BASE}/{quote(term, safe='')}/{s.inegi}/1/{MAX_PER_STATE}/{token}"
             try:
                 r = client.get(url)
                 r.raise_for_status()
                 rows = r.json() or []
             except (httpx.HTTPError, ValueError) as exc:
-                log.warning("DENUE falló en %s: %s", s.code, exc)
+                log.warning("DENUE falló en %s: %s", s.code, type(exc).__name__)
                 continue
             ok += 1
             by_state[s.code] = len(rows)

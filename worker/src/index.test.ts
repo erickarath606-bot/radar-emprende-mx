@@ -3,9 +3,24 @@ import worker, { type Env } from './index'
 
 class MemoryKV {
   data = new Map<string, string>()
+  meta = new Map<string, unknown>()
+  ttl = new Map<string, number | undefined>()
   async get(key: string) { return this.data.get(key) ?? null }
-  async put(key: string, value: string) { this.data.set(key, value) }
+  async getWithMetadata(key: string) { return { value: this.data.get(key) ?? null, metadata: this.meta.get(key) ?? null } }
+  async put(key: string, value: string, opts?: { expirationTtl?: number; metadata?: unknown }) {
+    this.data.set(key, value)
+    this.ttl.set(key, opts?.expirationTtl)
+    if (opts?.metadata !== undefined) this.meta.set(key, opts.metadata)
+  }
 }
+
+class BrokenKV {
+  async get() { throw new Error('KV caído') }
+  async getWithMetadata() { throw new Error('KV caído') }
+  async put() { throw new Error('KV caído') }
+}
+
+let denueFailState = ''
 
 let env: Env
 let mlStatus = 200
@@ -22,6 +37,7 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       ],
     })
   }
+  if (denueFailState && url.includes('inegi.org.mx') && url.includes(`/${denueFailState}/1/`)) return new Response('x', { status: 500 })
   if (url.includes('inegi.org.mx')) return Response.json([{ Ubicacion: 'Pachuca de Soto, Pachuca de Soto, HIDALGO' }])
   if (url.includes('youtube/v3/search')) return Response.json({ pageInfo: { totalResults: 40 }, items: [{ id: { videoId: 'a' } }] })
   if (url.includes('youtube/v3/videos')) return Response.json({ items: [{ statistics: { viewCount: '1200' } }] })
@@ -30,6 +46,7 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
 
 beforeEach(() => {
   mlStatus = 200
+  denueFailState = ''
   fetchMock.mockClear()
   vi.stubGlobal('fetch', fetchMock)
   env = {
@@ -87,10 +104,58 @@ test('la 21.ª llamada de la misma IP → 429', async () => {
   expect((await r.json() as { error: string }).error).toMatch(/Espera una hora/)
 })
 
-test('cada búsqueda incrementa la cola', async () => {
+test('la cola guarda el texto original y no escribe en aciertos de caché', async () => {
+  await call('Café de olla')
+  await call('cafe de olla', '2.2.2.2')
+  const q = env.RADAR_QUEUE as unknown as MemoryKV
+  expect(q.data.get('q:cafe de olla')).toBe('1')
+  expect(q.meta.get('q:cafe de olla')).toMatchObject({ n: 1, text: 'Café de olla' })
+})
+
+test.each(['..', '=cmd', 'a/b', '!!!', 'cafe​teria'])('término %s sin forma de producto → 400', async (q) => {
+  expect((await call(q)).status).toBe(400)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('KV caído no tumba la búsqueda', async () => {
+  env.RADAR_CACHE = new BrokenKV() as unknown as KVNamespace
+  env.RADAR_QUEUE = new BrokenKV() as unknown as KVNamespace
+  const r = await call('velas')
+  expect(r.status).toBe(200)
+  expect(r.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+})
+
+test('con fuentes caídas el caché dura una hora, no un día', async () => {
+  mlStatus = 500
   await call('velas')
-  await call('velas', '2.2.2.2')
-  expect(await env.RADAR_QUEUE.get('q:velas')).toBe('2')
+  expect((env.RADAR_CACHE as unknown as MemoryKV).ttl.get('live:velas')).toBe(3600)
+})
+
+test('hay un tope diario de búsquedas nuevas para todo el sitio', async () => {
+  const day = new Date().toISOString().slice(0, 10)
+  await env.RADAR_CACHE.put(`budget:${day}`, '80')
+  const r = await call('velas')
+  expect(r.status).toBe(429)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('sin DENUE (ni interés) no se inventa un índice', async () => {
+  env.DENUE_TOKEN = undefined
+  const body = (await (await call('velas')).json()) as { opportunity: unknown[] }
+  expect(body.opportunity).toEqual([])
+})
+
+test('estado donde DENUE falló queda sin dato, no en cero', async () => {
+  denueFailState = '06'
+  const body = (await (await call('velas')).json()) as { competition: { byState: Record<string, { count: number | null }> } }
+  expect(body.competition.byState.COL.count).toBeNull()
+})
+
+test('las fuentes externas tienen tiempo límite y los puntos van codificados', async () => {
+  await call('tenis 27.5')
+  for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit | undefined][]) expect(init?.signal).toBeInstanceOf(AbortSignal)
+  const denueUrl = (fetchMock.mock.calls as unknown as [string][]).map(([u]) => String(u)).find((u) => u.includes('inegi'))!
+  expect(denueUrl).toContain('tenis%2027%2E5')
 })
 
 test('origen no permitido no recibe CORS', async () => {

@@ -4,8 +4,10 @@ import { stateName } from './states'
 type Row = (string | number | null)[]
 
 function cell(v: string | number | null): string {
-  const s = v === null ? '' : String(v)
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  const raw = v === null ? '' : String(v)
+  // Excel ejecuta lo que empieza con = + - @ tab o CR; el nombre puede venir de lo que alguien buscó.
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[",\n;']/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 /** Reporte en CSV plano (una fila por dato) para abrir en Excel. Montos en pesos (MXN). */

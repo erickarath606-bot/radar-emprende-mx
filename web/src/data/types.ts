@@ -38,7 +38,7 @@ export interface ProductReport {
     soldRanges: string[]
     sellersByState: Record<StateCode, number>
   } | null
-  competition: { byState: Record<StateCode, { count: number; per100k: number | null }> } | null
+  competition: { byState: Record<StateCode, { count: number | null; per100k: number | null }> } | null
   social: { videos: number; views: number } | null
   opportunity: { state: StateCode; score: number; reason: Reason }[]
   points: Point[] | null

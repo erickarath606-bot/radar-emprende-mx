@@ -192,3 +192,10 @@ test('comparar filtra la lista de productos y conserva los elegidos', async () =
   expect(within(group).getByRole('button', { name: 'Tenis' })).toHaveAttribute('aria-pressed', 'true')
   expect(within(group).queryByRole('button', { name: 'Salsa macha' })).not.toBeInTheDocument()
 })
+
+test('estado que DENUE no respondió muestra guion, no cero', async () => {
+  reports['velas-aromaticas'] = { ...full, competition: { byState: { ...full.competition!.byState, COL: { count: null, per100k: null } } } }
+  at('/p/velas-aromaticas?tab=competencia')
+  const row = (await screen.findByRole('cell', { name: 'Colima' })).closest('tr')!
+  expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Colima', '—', '—'])
+})
