@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+dist/
+.wrangler/
+.env*
+!.env.example
+__pycache__/
+.pytest_cache/
+.superpowers/
+.playwright-mcp/
+cap/
+test-results/
+playwright-report/

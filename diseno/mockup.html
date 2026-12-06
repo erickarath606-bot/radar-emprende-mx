@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="rosa" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Emprende MX — maqueta de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens base ---------- */
+:root{
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --text-scale:1;
+  --r-sm:6px; --r-md:12px; --r-lg:22px;
+}
+/* Cada tema define 6 colores. El mapa se deriva del acento. */
+[data-theme="rosa"]   {--accent:#D1006F;--accent-ink:#fff;--ink:#1B1F3B;--paper:#F3F5F9;--surface:#FFFFFF;--muted:#5B6078;--up:#127A47;--down:#C0392B}
+[data-theme="agave"]  {--accent:#0F6B5C;--accent-ink:#fff;--ink:#13241F;--paper:#EFF4F1;--surface:#FFFFFF;--muted:#4E6159;--up:#127A47;--down:#B3261E}
+[data-theme="talavera"]{--accent:#1E3FA8;--accent-ink:#fff;--ink:#101A3A;--paper:#F1F4FB;--surface:#FFFFFF;--muted:#4B5677;--up:#127A47;--down:#B3261E}
+[data-theme="cempasuchil"]{--accent:#C25A00;--accent-ink:#fff;--ink:#2A1A0C;--paper:#FBF6EE;--surface:#FFFFFF;--muted:#6A5644;--up:#127A47;--down:#B3261E}
+/* Universal: colores Okabe-Ito, distinguibles con daltonismo */
+[data-theme="universal"]{--accent:#0072B2;--accent-ink:#fff;--ink:#111;--paper:#F5F5F5;--surface:#FFFFFF;--muted:#4A4A4A;--up:#009E73;--down:#D55E00}
+[data-theme="propio"]{--ink:#1B1F3B;--paper:#F3F5F9;--surface:#FFFFFF;--muted:#5B6078;--up:#127A47;--down:#C0392B}
+
+[data-mode="dark"]{--ink:#ECEEF6;--paper:#12141F;--surface:#1C1F2E;--muted:#A3A8C3}
+[data-mode="dark"][data-theme="rosa"]{--accent:#FF4FA3;--accent-ink:#12141F}
+[data-mode="dark"][data-theme="agave"]{--accent:#3CC7AE;--accent-ink:#0B1714}
+[data-mode="dark"][data-theme="talavera"]{--accent:#7C9BFF;--accent-ink:#0C1330}
+[data-mode="dark"][data-theme="cempasuchil"]{--accent:#FF9A3C;--accent-ink:#1C1206}
+[data-mode="dark"][data-theme="universal"]{--accent:#56B4E9;--accent-ink:#0A0A0A;--up:#2BC99A;--down:#F08A3E}
+[data-mode="dark"]{--up:#4ADE95;--down:#FF7A6E}
+[data-contrast="alto"]{--muted:var(--ink)}
+[data-mode="dark"] .tile.l4{color:var(--ink)}
+
+/* Escala secuencial del mapa: 5 pasos mezclando el acento con la superficie */
+:root{
+  --s1:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --s2:color-mix(in oklab,var(--accent) 32%,var(--surface));
+  --s3:color-mix(in oklab,var(--accent) 55%,var(--surface));
+  --s4:color-mix(in oklab,var(--accent) 78%,var(--surface));
+  --s5:var(--accent);
+}
+[data-theme="universal"]{--s1:#FDE725;--s2:#5EC962;--s3:#21918C;--s4:#3B528B;--s5:#440154}
+
+*{box-sizing:border-box;margin:0}
+html{font-size:calc(100% * var(--text-scale))}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* Encabezado */
+header{display:flex;align-items:center;gap:24px;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo svg{flex:none}
+nav{display:flex;gap:22px;margin-left:auto}
+nav a{color:var(--muted);text-decoration:none;font-weight:700;font-size:.95rem}
+nav a:hover{color:var(--ink)}
+.btn-colores{display:flex;align-items:center;gap:8px;border:1.5px solid color-mix(in oklch,var(--ink) 18%,transparent);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 .9rem var(--font-body);cursor:pointer}
+.btn-colores .dots{display:flex}
+.btn-colores .dots i{width:12px;height:12px;border-radius:50%;margin-left:-4px;border:2px solid var(--surface)}
+
+/* Portada */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(24px,5vw,56px) 0 40px}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:.98;letter-spacing:-.035em;max-width:13ch}
+.lede{color:var(--muted);font-size:1.12rem;max-width:42ch;margin:18px 0 28px}
+.search{display:flex;background:var(--surface);border:2px solid var(--ink);border-radius:var(--r-md);overflow:hidden;max-width:520px}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:16px 18px;font:400 1.05rem var(--font-body);color:var(--ink)}
+.search input::placeholder{color:var(--muted)}
+.search button{border:0;background:var(--accent);color:var(--accent-ink);font:700 1rem var(--font-body);padding:0 22px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:0;background:color-mix(in oklab,var(--accent) 10%,var(--surface));color:var(--ink);padding:6px 12px;border-radius:999px;font:400 .92rem var(--font-body);cursor:pointer}
+
+/* Mapa de cuadros */
+.mapcard{background:var(--surface);border-radius:var(--r-lg);padding:clamp(16px,2.5vw,28px)}
+.mapcard h2{font-family:var(--font-display);font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+.mapcard p.sub{color:var(--muted);font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:20px 0 16px}
+.tile{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font:700 clamp(.62rem,1.1vw,.8rem) var(--font-body);position:relative}
+.tile.l1{background:var(--s1);color:var(--ink)}
+.tile.l2{background:var(--s2);color:var(--ink)}
+.tile.l3{background:var(--s3);color:var(--ink)}
+.tile.l4{background:var(--s4);color:var(--accent-ink)}
+.tile.l5{background:var(--s5);color:var(--accent-ink)}
+[data-theme="universal"] .tile.l1,[data-theme="universal"] .tile.l2,[data-theme="universal"] .tile.l3{color:#111}
+[data-theme="universal"] .tile.l4,[data-theme="universal"] .tile.l5{color:#fff}
+.tile.sel{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}
+.legend .bar{display:flex;flex:1;max-width:220px;height:10px;border-radius:5px;overflow:hidden}
+.legend .bar i{flex:1}
+.callout{margin-top:16px;padding:14px 16px;border-left:4px solid var(--accent);background:color-mix(in oklab,var(--accent) 6%,var(--surface));border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:.95rem}
+.demo{font-size:.78rem;color:var(--muted);margin-top:10px}
+
+/* Ficha */
+.ficha{padding:40px 0 64px}
+.ficha-head{display:flex;flex-wrap:wrap;align-items:end;gap:12px 28px;margin-bottom:20px}
+.ficha-head h2{font-family:var(--font-display);font-size:clamp(1.7rem,3vw,2.4rem);font-weight:800;letter-spacing:-.03em}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid color-mix(in oklch,var(--ink) 12%,transparent);margin-bottom:24px}
+.tabs button{border:0;background:none;color:var(--muted);font:700 .95rem var(--font-body);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.panel{background:var(--surface);border-radius:var(--r-md);padding:22px}
+.panel h3{font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:.85rem;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--surface);border-radius:var(--r-md);padding:16px 18px}
+.kpi b{display:block;font-family:var(--font-display);font-size:1.9rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.kpi span{color:var(--muted);font-size:.88rem}
+.kpi .up{color:var(--up);font-weight:700}
+.rank{list-style:none;padding:0}
+.rank li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid color-mix(in oklch,var(--ink) 9%,transparent)}
+.rank li:first-child{border-top:0}
+.rank .place{font-weight:700}
+.rank .score{font-family:var(--font-display);font-weight:800;font-size:1.25rem;grid-row:span 2;align-self:center}
+.tag{display:inline-block;font-size:.8rem;padding:2px 9px;border-radius:999px;font-weight:700}
+.tag.hueco{background:color-mix(in oklch,var(--up) 15%,var(--surface));color:var(--up)}
+.tag.digital{background:color-mix(in oklch,var(--down) 13%,var(--surface));color:var(--down)}
+.tag.sat{background:color-mix(in oklch,var(--muted) 15%,var(--surface));color:var(--ink)}
+.src{font-size:.78rem;color:var(--muted);margin-top:12px}
+svg.trend{width:100%;height:auto;display:block}
+
+/* Panel de colores */
+.drawer{position:fixed;top:12px;right:12px;bottom:12px;width:min(380px,calc(100% - 24px));background:var(--surface);color:var(--ink);border-radius:var(--r-lg);box-shadow:0 24px 60px -20px color-mix(in oklch,var(--ink) 45%,transparent);padding:24px;overflow:auto;transform:translateX(calc(100% + 24px));transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;visibility:hidden;z-index:10}
+.drawer.open{transform:none;visibility:visible}
+.drawer h2{font-family:var(--font-display);font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.drawer .close{position:absolute;top:18px;right:18px;border:0;background:none;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1}
+.drawer fieldset{border:0;padding:0;margin:22px 0 0}
+.drawer legend{font-weight:700;margin-bottom:10px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;flex-direction:column;gap:8px;text-align:left;border:2px solid color-mix(in oklch,var(--ink) 12%,transparent);background:var(--paper);color:var(--ink);border-radius:var(--r-md);padding:10px;cursor:pointer;font:700 .88rem var(--font-body)}
+.sw[aria-pressed="true"]{border-color:var(--ink)}
+.sw .row{display:flex;height:22px;border-radius:5px;overflow:hidden}
+.sw .row i{flex:1}
+.sw small{font-weight:400;color:var(--muted);font-size:.75rem;line-height:1.3}
+.seg{display:flex;background:var(--paper);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:700 .9rem var(--font-body);padding:8px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px color-mix(in oklch,var(--ink) 20%,transparent)}
+.custom{display:flex;align-items:center;gap:12px}
+.custom input[type=color]{width:52px;height:40px;border:0;padding:0;background:none;cursor:pointer}
+.custom p{font-size:.85rem;color:var(--muted)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+.toggle input{width:20px;height:20px;accent-color:var(--accent)}
+.preview{margin-top:22px;padding:14px;border-radius:var(--r-md);background:var(--paper);font-size:.85rem}
+.preview .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px}
+.preview .bar i{flex:1}
+
+@media (max-width:900px){
+  .hero,.grid{grid-template-columns:1fr}
+  nav{display:none}
+  .btn-colores{margin-left:auto}
+}
+@media (max-width:520px){
+  .kpis{grid-template-columns:1fr}
+  .tiles{gap:3px}
+  .tile{border-radius:4px;font-size:.62rem;letter-spacing:-.03em}
+  svg.trend text{font-size:21px}
+  .btn-colores .txt{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="15" cy="15" r="6.5" fill="none" stroke="var(--ink)" stroke-width="2.5" opacity=".45"/><path d="M15 15 L26 8" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="19" r="2.6" fill="var(--accent)"/></svg>
+      Radar Emprende
+    </a>
+    <nav aria-label="Principal">
+      <a href="#">Explorar</a><a href="#">Comparar</a><a href="#">Mapa de oportunidad</a><a href="#">Cómo leemos los datos</a>
+    </nav>
+    <button class="btn-colores" id="openColors" aria-haspopup="dialog">
+      <span class="dots" aria-hidden="true"><i style="background:var(--accent)"></i><i style="background:var(--s3)"></i><i style="background:var(--ink)"></i></span>
+      <span class="txt">Colores</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>¿Dónde se vende lo que quieres vender?</h1>
+      <p class="lede">Escribe un producto y mira en qué estados lo buscan, cuántos negocios ya lo venden y dónde nadie lo está ofreciendo todavía.</p>
+      <form class="search" role="search" onsubmit="return false">
+        <label for="q" class="sr" style="position:absolute;left:-9999px">Producto</label>
+        <input id="q" value="velas aromáticas" placeholder="Ej. salsa macha, tenis de segunda mano">
+        <button>Analizar</button>
+      </form>
+      <div class="chips" aria-label="Ejemplos">
+        <button>Salsa macha</button><button>Fundas de celular</button><button>Café de especialidad</button><button>Ropa de segunda mano</button>
+      </div>
+    </div>
+
+    <div class="mapcard">
+      <h2>Interés por velas aromáticas</h2>
+      <p class="sub">Búsquedas en Google por estado, últimos 12 meses</p>
+      <div class="tiles" id="tiles" role="img" aria-label="Mapa de México en cuadros por estado"></div>
+      <div class="legend"><span>Menos</span><span class="bar"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i></span><span>Más</span></div>
+      <p class="callout"><strong>Querétaro</strong> busca casi el doble que el promedio nacional y tiene 7 negocios registrados por cada 100 mil habitantes.</p>
+      <p class="demo">Datos de ejemplo para la maqueta. En el sitio cada cifra lleva su fuente y fecha.</p>
+    </div>
+  </section>
+
+  <section class="ficha">
+    <div class="ficha-head">
+      <h2>Velas aromáticas</h2>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true">Resumen</button><button role="tab">Mapa</button><button role="tab">En línea</button><button role="tab">Competencia</button><button role="tab">Redes</button><button role="tab">Oportunidad</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>+38 %</b><span>interés frente al año pasado <span class="up">en subida</span></span></div>
+      <div class="kpi"><b>4,210</b><span>publicaciones activas en Mercado Libre</span></div>
+      <div class="kpi"><b>$129–$349</b><span>rango de precio más común</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Interés a lo largo del año</h3>
+        <p class="sub">Picos en mayo (Día de las Madres) y diciembre</p>
+        <svg class="trend" viewBox="0 0 600 220" role="img" aria-label="Gráfica de interés mensual con picos en mayo y diciembre">
+          <g stroke="color-mix(in oklch,var(--ink) 10%,transparent)" stroke-width="1">
+            <line x1="40" y1="30" x2="590" y2="30"/><line x1="40" y1="90" x2="590" y2="90"/><line x1="40" y1="150" x2="590" y2="150"/><line x1="40" y1="190" x2="590" y2="190"/>
+          </g>
+          <g fill="var(--muted)" font-size="12" font-family="Atkinson Hyperlegible">
+            <text x="8" y="34">100</text><text x="14" y="94">60</text><text x="14" y="154">20</text>
+            <text x="40" y="212">ene</text><text x="130" y="212">mar</text><text x="222" y="212">may</text><text x="314" y="212">jul</text><text x="406" y="212">sep</text><text x="498" y="212">nov</text><text x="560" y="212">dic</text>
+          </g>
+          <path d="M45 150 L92 146 L138 138 L184 118 L230 52 L276 120 L322 140 L368 142 L414 132 L460 112 L506 84 L575 36 L575 190 L45 190Z" fill="var(--accent)" opacity=".12"/>
+          <path d="M45 150 L92 146 L138 138 L184 118 L230 52 L276 120 L322 140 L368 142 L414 132 L460 112 L506 84 L575 36" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="230" cy="52" r="5" fill="var(--accent)"/><circle cx="575" cy="36" r="5" fill="var(--accent)"/>
+        </svg>
+        <p class="src">Fuente: Google Trends, MX. Ejemplo.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Dónde conviene vender</h3>
+        <p class="sub">Índice de Oportunidad 0–100 y la razón</p>
+        <ol class="rank">
+          <li><span class="place">Querétaro</span><span class="score">82</span><span><span class="tag hueco">Hueco real</span></span></li>
+          <li><span class="place">Aguascalientes</span><span class="score">74</span><span><span class="tag hueco">Hueco real</span></span></li>
+          <li><span class="place">Chiapas</span><span class="score">41</span><span><span class="tag digital">Brecha digital</span></span></li>
+          <li><span class="place">Ciudad de México</span><span class="score">38</span><span><span class="tag sat">Mucha competencia</span></span></li>
+        </ol>
+        <p class="src">Cruza INEGI (DENUE, Censo, ENIGH), Google Trends y Mercado Libre. Ejemplo.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dtitle">
+  <button class="close" id="closeColors" aria-label="Cerrar">×</button>
+  <h2 id="dtitle">Colores del sitio</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-top:4px">Se guardan en este navegador.</p>
+
+  <fieldset>
+    <legend>Paleta</legend>
+    <div class="swatches" id="swatches"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tu propio color</legend>
+    <div class="custom">
+      <input type="color" id="picker" value="#7A3FD1" aria-label="Elegir color de acento">
+      <p>El mapa y las gráficas se ajustan solos a partir de este color.</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Modo</legend>
+    <div class="seg" id="modes">
+      <button data-mode="light" aria-pressed="true">Claro</button><button data-mode="dark" aria-pressed="false">Oscuro</button><button data-mode="auto" aria-pressed="false">Del sistema</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lectura</legend>
+    <label class="toggle">Contraste alto <input type="checkbox" id="contrast"></label>
+    <div class="seg" id="sizes" style="margin-top:12px">
+      <button data-size="1" aria-pressed="true">A</button><button data-size="1.12" aria-pressed="false" style="font-size:1.05rem">A</button><button data-size="1.25" aria-pressed="false" style="font-size:1.2rem">A</button>
+    </div>
+  </fieldset>
+
+  <div class="preview">Así se verá el mapa
+    <div class="bar"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i></div>
+  </div>
+</aside>
+
+<script>
+const STATES=[
+ ["BC",0,0,3],["SON",1,0,2],["CHH",2,0,2],["COA",3,0,3],["NL",4,0,5],
+ ["BCS",0,1,2],["SIN",1,1,3],["DUR",2,1,1],["ZAC",3,1,1],["SLP",4,1,3],["TAM",5,1,2],
+ ["NAY",1,2,2],["AGS",2,2,4],["GTO",3,2,4],["QRO",4,2,5],["HGO",5,2,3],["VER",6,2,2],["YUC",9,2,4],
+ ["JAL",1,3,5],["MICH",2,3,2],["MEX",3,3,4],["CDMX",4,3,5],["TLAX",5,3,2],["PUE",6,3,4],["TAB",7,3,1],["CAM",8,3,1],["QROO",9,3,3],
+ ["COL",1,4,2],["GRO",3,4,1],["MOR",4,4,3],["OAX",5,4,1],["CHIS",7,4,1]];
+const tiles=document.getElementById('tiles');
+const cells=Array(50).fill(null);
+STATES.forEach(([n,c,r,l])=>cells[r*10+c]={n,l});
+cells.forEach(s=>{const d=document.createElement('div');if(s){d.className='tile l'+s.l+(s.n==='QRO'?' sel':'');d.textContent=s.n;d.title=s.n}tiles.appendChild(d)});
+
+const THEMES=[
+ {id:'rosa',name:'Rosa mexicano',note:'La de la marca',c:['#D1006F','#1B1F3B','#F3F5F9']},
+ {id:'agave',name:'Agave',note:'Verde sereno',c:['#0F6B5C','#13241F','#EFF4F1']},
+ {id:'talavera',name:'Talavera',note:'Azul cobalto',c:['#1E3FA8','#101A3A','#F1F4FB']},
+ {id:'cempasuchil',name:'Cempasúchil',note:'Naranja cálido',c:['#C25A00','#2A1A0C','#FBF6EE']},
+ {id:'universal',name:'Universal',note:'Se distingue con daltonismo (Okabe-Ito y viridis)',c:['#0072B2','#009E73','#D55E00','#FDE725','#440154']},
+];
+const root=document.documentElement, sw=document.getElementById('swatches');
+function setTheme(id){root.dataset.theme=id;if(id!=='propio')root.style.removeProperty('--accent');
+  [...sw.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
+THEMES.forEach(t=>{const b=document.createElement('button');b.className='sw';b.dataset.id=t.id;
+  b.innerHTML=`<span class="row">${t.c.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${t.name}<small>${t.note}</small>`;
+  b.onclick=()=>setTheme(t.id);sw.appendChild(b)});
+setTheme('rosa');
+document.getElementById('picker').oninput=e=>{setTheme('propio');root.style.setProperty('--accent',e.target.value);root.style.setProperty('--accent-ink','#fff')};
+const mq=matchMedia('(prefers-color-scheme: dark)');
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;root.dataset.mode=m==='auto'?(mq.matches?'dark':'light'):m;
+  document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('#sizes button').forEach(b=>b.onclick=()=>{root.style.setProperty('--text-scale',b.dataset.size);
+  document.querySelectorAll('#sizes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.getElementById('contrast').onchange=e=>root.dataset.contrast=e.target.checked?'alto':'';
+const dr=document.getElementById('drawer');
+document.getElementById('openColors').onclick=()=>dr.classList.add('open');
+document.getElementById('closeColors').onclick=()=>dr.classList.remove('open');
+// Para capturas: ?tema=agave&modo=dark&panel=1
+const p=new URLSearchParams(location.search);
+if(p.get('tema'))setTheme(p.get('tema'));
+if(p.get('modo'))root.dataset.mode=p.get('modo');
+if(p.get('panel'))dr.classList.add('open');
+</script>
+</body>
+</html>
