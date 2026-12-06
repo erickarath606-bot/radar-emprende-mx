@@ -38,7 +38,7 @@ export function Method() {
       </p>
 
       <h2>Fuentes</h2>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="Fuentes de datos" tabIndex={0}>
         <table className="table">
           <thead>
             <tr><th scope="col">Fuente</th><th scope="col">Qué mide</th><th scope="col">Nivel</th><th scope="col">Se actualiza</th><th scope="col">Límite</th></tr>

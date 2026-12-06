@@ -169,3 +169,26 @@ test('sin Worker configurado la búsqueda libre cae en el estado vacío', async 
   at('/p/llaveros?libre=1&q=llaveros')
   expect(await screen.findByRole('heading', { name: 'No encontramos datos de «llaveros»' })).toBeInTheDocument()
 })
+
+test('producto del catálogo sin reporte todavía: lo dice en vez de «no encontramos»', async () => {
+  vi.stubEnv('VITE_LIVE_URL', '')
+  at('/p/tenis')
+  expect(await screen.findByRole('heading', { name: 'Tenis todavía no tiene datos' })).toBeInTheDocument()
+  expect(screen.getByText(/próxima actualización nocturna/)).toBeInTheDocument()
+})
+
+test('producto del catálogo sin reporte se pide en vivo si hay Worker', async () => {
+  vi.stubEnv('VITE_LIVE_URL', 'https://live.test')
+  at('/p/tenis')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Llaveros de resina' })).toBeInTheDocument()
+})
+
+test('comparar filtra la lista de productos y conserva los elegidos', async () => {
+  at('/comparar?p=tenis')
+  const box = await screen.findByLabelText('Buscar producto para comparar')
+  await userEvent.type(box, 'cafe')
+  const group = screen.getByRole('group', { name: 'Productos para comparar' })
+  expect(within(group).getByRole('button', { name: 'Café' })).toBeInTheDocument()
+  expect(within(group).getByRole('button', { name: 'Tenis' })).toHaveAttribute('aria-pressed', 'true')
+  expect(within(group).queryByRole('button', { name: 'Salsa macha' })).not.toBeInTheDocument()
+})

@@ -64,14 +64,14 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 .steps p { color: var(--muted) }
 
 /* Mapa de cuadros */
-.tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 20px 0 16px }
+.tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(2px, 1vw, 5px); margin: 20px 0 16px }
 .tile { aspect-ratio: 1; border-radius: 7px; display: grid; place-items: center; font: 700 clamp(0.62rem, 1.1vw, 0.8rem) var(--font-body); border: 0; padding: 0; cursor: pointer; background: color-mix(in oklab, var(--ink) 5%, var(--surface)); color: var(--muted) }
 .tile.l1 { background: var(--s1); color: var(--ink) }
 .tile.l2 { background: var(--s2); color: var(--ink) }
 .tile.l3 { background: var(--s3); color: var(--ink) }
-.tile.l4 { background: var(--s4); color: var(--accent-ink) }
+.tile.l4 { background: var(--s4); color: var(--ink) }
 .tile.l5 { background: var(--s5); color: var(--accent-ink) }
-[data-mode="dark"] .tile.l4 { color: var(--ink) }
+[data-mode="dark"] .tile.l4 { color: #000 }
 [data-theme="universal"] .tile.l1, [data-theme="universal"] .tile.l2, [data-theme="universal"] .tile.l3 { color: #111 }
 [data-theme="universal"] .tile.l4, [data-theme="universal"] .tile.l5 { color: #fff }
 .tile[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px }
@@ -117,7 +117,7 @@ svg.trend { width: 100%; height: auto; display: block }
 .table { width: 100%; border-collapse: collapse; font-size: 0.95rem }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
 .table th { font-weight: 700; color: var(--muted); font-size: 0.85rem }
-.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
 .links { display: flex; flex-wrap: wrap; gap: 10px }
 
 /* Mapa con puntos y filtros */
@@ -166,6 +166,8 @@ svg.trend { width: 100%; height: auto; display: block }
 /* Calculadora y comparador */
 .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
 .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px }
+.compare-filter { max-width: 360px; margin-top: 8px }
+.compare-filter input { color: var(--ink); font: inherit; font-weight: 400 }
 .compare-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px }
 .compare-pick .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink) }
 
@@ -203,7 +205,7 @@ svg.trend { width: 100%; height: auto; display: block }
 
 @media (max-width: 900px) {
   .point-layout { grid-template-columns: 1fr }
-  .hero, .grid-2 { grid-template-columns: 1fr }
+  .hero, .grid-2 { grid-template-columns: minmax(0, 1fr) }
   .site-header { flex-wrap: wrap; row-gap: 10px }
   .site-nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 4px 18px; flex-wrap: wrap }
   .site-nav a { padding: 6px 0 }

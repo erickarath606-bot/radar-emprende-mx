@@ -22,11 +22,20 @@ const TABS = [
 
 const MAX_QUERY = 60
 
-/** Primero el catálogo publicado; si es una búsqueda libre y no está, se pide al Worker. */
-async function loadReport(slug: string, freeQuery: string): Promise<LiveResult> {
+type Loaded = LiveResult & { pendingName: string }
+
+/**
+ * Primero el reporte publicado. Si no existe: una búsqueda libre o un producto del catálogo
+ * que aún no se analiza se piden al Worker; sin Worker, se avisa que llega en la noche.
+ */
+async function loadReport(slug: string, freeQuery: string): Promise<Loaded> {
   const stored = await loadProduct(slug)
-  if (stored || !freeQuery) return { report: stored, error: '' }
-  return fetchLive(freeQuery)
+  if (stored) return { report: stored, error: '', pendingName: '' }
+  const entry = freeQuery ? null : (await loadCatalog())?.products.find((p) => p.slug === slug)
+  const term = freeQuery || entry?.name || ''
+  if (!term) return { report: null, error: '', pendingName: '' }
+  const live = await fetchLive(term)
+  return { ...live, pendingName: entry && !live.report ? entry.name : '' }
 }
 
 function isEmpty(r: ProductReport): boolean {
@@ -45,7 +54,8 @@ export function Product() {
     return <p className="ficha" aria-live="polite">{isFree ? 'Consultando las fuentes en vivo; tarda unos segundos…' : 'Cargando datos…'}</p>
   }
   const cat = catalog.status === 'ready' ? catalog.data : null
-  const { report, error } = result.status === 'ready' ? result.data : { report: null, error: '' }
+  const { report, error, pendingName } = result.status === 'ready' ? result.data : { report: null, error: '', pendingName: '' }
+  if (!report && pendingName) return <Pending name={pendingName} />
   if (!report || isEmpty(report)) {
     const name = report?.name ?? (query || slug.replace(/-/g, ' '))
     return <Empty name={name} catalog={cat} error={error} />
@@ -99,6 +109,18 @@ function Ficha({ report }: { report: ProductReport }) {
       </div>
       <SourceNote sources={report.sources} extra={`Actualizado el ${report.updated}. Montos en pesos mexicanos (MXN).`} />
     </article>
+  )
+}
+
+function Pending({ name }: { name: string }) {
+  return (
+    <section className="empty">
+      <h1>{name} todavía no tiene datos</h1>
+      <p>
+        Está en el catálogo, pero aún no lo analizamos. Los datos llegan en la próxima actualización nocturna; vuelve
+        mañana o mira otro producto en <Link to="/explorar">Explorar</Link>.
+      </p>
+    </section>
   )
 }
 

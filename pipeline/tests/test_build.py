@@ -1,3 +1,4 @@
+import pandas as pd
 import json
 from pathlib import Path
 
@@ -30,7 +31,7 @@ def fake_sources(monkeypatch):
 def test_build_escribe_contrato(tmp_path: Path, fake_sources):
     build.main(limit=2, only=None, out=tmp_path)
     catalog = json.loads((tmp_path / "catalog.json").read_text(encoding="utf-8"))
-    assert len(catalog["products"]) == 40
+    assert len(catalog["products"]) == len(pd.read_csv(build.CATALOG_CSV))
     assert set(catalog["products"][0]) == {"slug", "name", "synonyms", "category", "trend"}
     files = sorted((tmp_path / "products").glob("*.json"))
     assert len(files) == 2

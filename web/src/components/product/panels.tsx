@@ -117,7 +117,7 @@ export function CompetitionTab({ report }: P) {
       </section>
       <section className="panel">
         <h2>Negocios registrados</h2>
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Negocios registrados por estado" tabIndex={0}>
           <table className="table">
             <thead><tr><th scope="col">Estado</th><th scope="col" className="num">Negocios</th><th scope="col" className="num">Por 100 mil hab.</th></tr></thead>
             <tbody>
