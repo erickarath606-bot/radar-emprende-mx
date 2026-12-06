@@ -1,0 +1,18 @@
+# Worker de búsqueda en vivo. Los secretos (ML_CLIENT_ID, ML_CLIENT_SECRET, DENUE_TOKEN, YOUTUBE_KEY)
+# se cargan con `npx wrangler secret put NOMBRE`; nunca van en este archivo.
+name = "radar-emprende-live"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://radar-emprende.pages.dev,http://localhost:5173"
+
+# Crea los dos espacios con `npx wrangler kv namespace create RADAR_CACHE` y `... RADAR_QUEUE`
+# y pega aquí los id que te devuelva.
+[[kv_namespaces]]
+binding = "RADAR_CACHE"
+id = "REEMPLAZAR_CON_ID_DE_RADAR_CACHE"
+
+[[kv_namespaces]]
+binding = "RADAR_QUEUE"
+id = "REEMPLAZAR_CON_ID_DE_RADAR_QUEUE"

@@ -39,10 +39,18 @@ beforeEach(() => {
     if (url.endsWith('catalog.json')) body = catalog
     const m = url.match(/products\/([a-z0-9-]+)\.json$/)
     if (m) body = reports[m[1]] ?? null
+    if (url.startsWith('https://live.test/api/live')) {
+      const q = new URL(url).searchParams.get('q')
+      if (q === 'muchas') return { ok: false, status: 429, json: async () => ({ error: 'Hiciste muchas búsquedas nuevas.' }) } as Response
+      body = { ...full, slug: 'llaveros-de-resina', name: 'Llaveros de resina', partial: true, trends: null }
+    }
     return { ok: body !== null, json: async () => body } as Response
   }))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 function at(path: string) {
   render(
@@ -141,4 +149,23 @@ test('comparar acepta hasta 3 productos válidos desde la URL', async () => {
   at('/comparar?p=velas-aromaticas,salsa-macha,../x,tenis,cafe')
   const table = await screen.findByRole('table', { name: 'Comparación de productos' })
   expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+})
+
+test('búsqueda libre pide el reporte en vivo al Worker', async () => {
+  vi.stubEnv('VITE_LIVE_URL', 'https://live.test')
+  at('/p/llaveros-de-resina?libre=1&q=llaveros%20de%20resina')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Llaveros de resina' })).toBeInTheDocument()
+  expect(screen.getByText(/estarán listos mañana/)).toBeInTheDocument()
+})
+
+test('búsqueda libre muestra el mensaje del Worker cuando se excede el límite', async () => {
+  vi.stubEnv('VITE_LIVE_URL', 'https://live.test')
+  at('/p/muchas?libre=1&q=muchas')
+  expect(await screen.findByText('Hiciste muchas búsquedas nuevas.')).toBeInTheDocument()
+})
+
+test('sin Worker configurado la búsqueda libre cae en el estado vacío', async () => {
+  vi.stubEnv('VITE_LIVE_URL', '')
+  at('/p/llaveros?libre=1&q=llaveros')
+  expect(await screen.findByRole('heading', { name: 'No encontramos datos de «llaveros»' })).toBeInTheDocument()
 })

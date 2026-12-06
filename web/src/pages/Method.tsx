@@ -17,11 +17,11 @@ const WEIGHTS = [
 ]
 
 const RULES = [
-  ['Sin demanda', 'el interés está en el 25 % más bajo.'],
-  ['Bajo poder de compra', 'el gasto en el rubro está en el 30 % más bajo.'],
-  ['Población chica', 'la población está en el 15 % más bajo.'],
-  ['Brecha digital', 'los hogares con internet están en el 35 % más bajo.'],
-  ['Mucha competencia', 'la densidad de negocios está en el 30 % más alto.'],
+  ['Sin demanda', 'el interés queda abajo de 0.25.'],
+  ['Bajo poder de compra', 'el gasto en el rubro queda abajo de 0.30.'],
+  ['Población chica', 'la población queda abajo de 0.15.'],
+  ['Brecha digital', 'los hogares con internet quedan abajo de 0.35.'],
+  ['Mucha competencia', 'la densidad de negocios queda arriba de 0.70.'],
   ['Sin datos de competencia', 'DENUE no devolvió negocios para el producto, así que no sabemos si hay hueco.'],
   ['Hueco real', 'pasa todos los filtros anteriores y el índice es de 65 o más.'],
   ['Mercado normal', 'ninguno de los casos anteriores.'],
@@ -76,7 +76,10 @@ export function Method() {
       </table>
 
       <h2>Por qué un estado sale como sale</h2>
-      <p>Revisamos las reglas en este orden y nos quedamos con la primera que se cumple:</p>
+      <p>
+        Cada dato se pasa a una escala de 0 a 1, donde el estado con el valor más bajo queda en 0 y el más alto en 1.
+        Revisamos las reglas en este orden y nos quedamos con la primera que se cumple:
+      </p>
       <ol>
         {RULES.map(([name, rule]) => (
           <li key={name}><strong>{name}:</strong> {rule}</li>

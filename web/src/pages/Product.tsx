@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { SourceNote } from '../components/SourceNote'
 import { Tabs } from '../components/Tabs'
 import { CompetitionTab, MapTab, OnlineTab, OpportunityTab, SocialTab, SummaryTab } from '../components/product/panels'
+import { fetchLive, type LiveResult } from '../data/live'
 import { loadCatalog, loadProduct } from '../data/load'
 import { searchCatalog, slugify } from '../data/search'
 import { useLoad } from '../data/useLoad'
@@ -21,6 +22,13 @@ const TABS = [
 
 const MAX_QUERY = 60
 
+/** Primero el catálogo publicado; si es una búsqueda libre y no está, se pide al Worker. */
+async function loadReport(slug: string, freeQuery: string): Promise<LiveResult> {
+  const stored = await loadProduct(slug)
+  if (stored || !freeQuery) return { report: stored, error: '' }
+  return fetchLive(freeQuery)
+}
+
 function isEmpty(r: ProductReport): boolean {
   return !r.trends && !r.marketplace && !r.competition && !r.social && !r.points?.length && r.opportunity.length === 0
 }
@@ -28,17 +36,21 @@ function isEmpty(r: ProductReport): boolean {
 export function Product() {
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
-  const report = useLoad(() => loadProduct(slug), `p:${slug}`)
-  const catalog = useLoad(loadCatalog, 'catalog')
   const query = (params.get('q') ?? '').slice(0, MAX_QUERY)
+  const isFree = params.get('libre') === '1'
+  const result = useLoad(() => loadReport(slug, isFree ? query : ''), `p:${slug}:${isFree ? query : ''}`)
+  const catalog = useLoad(loadCatalog, 'catalog')
 
-  if (report.status === 'loading') return <p className="ficha" aria-live="polite">Cargando datos…</p>
-  const cat = catalog.status === 'ready' ? catalog.data : null
-  if (report.status === 'missing' || isEmpty(report.data)) {
-    const name = report.status === 'ready' ? report.data.name : query || slug.replace(/-/g, ' ')
-    return <Empty name={name} catalog={cat} />
+  if (result.status === 'loading') {
+    return <p className="ficha" aria-live="polite">{isFree ? 'Consultando las fuentes en vivo; tarda unos segundos…' : 'Cargando datos…'}</p>
   }
-  return <Ficha key={slug} report={report.data} />
+  const cat = catalog.status === 'ready' ? catalog.data : null
+  const { report, error } = result.status === 'ready' ? result.data : { report: null, error: '' }
+  if (!report || isEmpty(report)) {
+    const name = report?.name ?? (query || slug.replace(/-/g, ' '))
+    return <Empty name={name} catalog={cat} error={error} />
+  }
+  return <Ficha key={slug} report={report} />
 }
 
 function Ficha({ report }: { report: ProductReport }) {
@@ -90,7 +102,7 @@ function Ficha({ report }: { report: ProductReport }) {
   )
 }
 
-function Empty({ name, catalog }: { name: string; catalog: Catalog | null }) {
+function Empty({ name, catalog, error = '' }: { name: string; catalog: Catalog | null; error?: string }) {
   const found = catalog ? searchCatalog(name, catalog, 3) : []
   const rest = (catalog?.products ?? [])
     .filter((p) => !found.some((f) => f.slug === p.slug))
@@ -99,6 +111,7 @@ function Empty({ name, catalog }: { name: string; catalog: Catalog | null }) {
   return (
     <section className="empty">
       <h1>No encontramos datos de «{name}»</h1>
+      {error && <p className="banner" role="alert">{error}</p>}
       <p>
         Todavía no está en el catálogo o las fuentes no devolvieron nada. Prueba con un nombre más común o con uno de
         estos productos:
