@@ -1,0 +1,144 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { Product } from './Product'
+import { Compare } from './Compare'
+import type { ProductReport } from '../data/types'
+
+const catalog = {
+  updated: '2026-12-06',
+  products: [
+    { slug: 'velas-aromaticas', name: 'Velas aromáticas', synonyms: [], category: 'Hogar', trend: 'sube' },
+    { slug: 'salsa-macha', name: 'Salsa macha', synonyms: [], category: 'Alimentos', trend: 'sube' },
+    { slug: 'tenis', name: 'Tenis', synonyms: [], category: 'Ropa', trend: null },
+    { slug: 'cafe', name: 'Café', synonyms: [], category: 'Alimentos', trend: null },
+  ],
+}
+
+const full: ProductReport = {
+  slug: 'velas-aromaticas', name: 'Velas aromáticas', updated: '2026-12-06', partial: false,
+  trends: { monthly: [{ date: '2025-12-01', value: 80 }, { date: '2026-01-01', value: 40 }], byState: { QRO: 100, HGO: 40 }, yoy: 34.6 },
+  marketplace: { listings: 4210, priceP25: 129, priceP75: 349, soldRanges: ['+500', '+100'], sellersByState: { CDMX: 40, JAL: 12 } },
+  competition: { byState: { QRO: { count: 30, per100k: 1.3 }, HGO: { count: 12, per100k: 0.4 } } },
+  social: { videos: 120, views: 900000 },
+  opportunity: [{ state: 'HGO', score: 82, reason: 'hueco_real' }, { state: 'QRO', score: 40, reason: 'mucha_competencia' }],
+  points: [
+    { name: 'Pachuca de Soto', municipality: 'Pachuca de Soto', state: 'HGO', lat: 20.1, lon: -98.7, businesses: 12, sellers: 3, salesMxnMin: 10000, salesMxnMax: 15000 },
+  ],
+  sources: [{ name: 'Google Trends', url: 'https://trends.google.com/', date: '2026-12-06' }],
+  missing: [],
+}
+
+let reports: Record<string, ProductReport | null> = {}
+
+beforeEach(() => {
+  reports = { 'velas-aromaticas': full }
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    let body: unknown = null
+    if (url.endsWith('catalog.json')) body = catalog
+    const m = url.match(/products\/([a-z0-9-]+)\.json$/)
+    if (m) body = reports[m[1]] ?? null
+    return { ok: body !== null, json: async () => body } as Response
+  }))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+function at(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/p/:slug" element={<Product />} />
+        <Route path="/comparar" element={<Compare />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+test('muestra estado vacío con 3 sugerencias del catálogo', async () => {
+  at('/p/xqzw?libre=1&q=xqzw')
+  expect(await screen.findByRole('heading', { name: 'No encontramos datos de «xqzw»' })).toBeInTheDocument()
+  const list = await screen.findByRole('list', { name: 'Productos parecidos' })
+  expect(within(list).getAllByRole('link')).toHaveLength(3)
+})
+
+test('un reporte con todas las secciones vacías también es estado vacío', async () => {
+  reports.vacio = { ...full, slug: 'vacio', name: 'Vacío', trends: null, marketplace: null, competition: null, social: null, opportunity: [], points: null }
+  at('/p/vacio')
+  expect(await screen.findByRole('heading', { name: 'No encontramos datos de «Vacío»' })).toBeInTheDocument()
+})
+
+test('ficha parcial avisa', async () => {
+  reports['velas-aromaticas'] = { ...full, partial: true }
+  at('/p/velas-aromaticas')
+  expect(await screen.findByText(/El interés de búsqueda y el Índice de Oportunidad estarán listos mañana/)).toBeInTheDocument()
+})
+
+test('avisa la corrección del buscador', async () => {
+  at('/p/velas-aromaticas?de=bela%20aromatica')
+  expect(await screen.findByText(/Buscaste «bela aromatica»/)).toBeInTheDocument()
+})
+
+test('pestañas navegables con teclado', async () => {
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas')
+  const first = await screen.findByRole('tab', { name: 'Resumen' })
+  expect(first).toHaveAttribute('aria-selected', 'true')
+  first.focus()
+  await user.keyboard('{ArrowRight}')
+  const mapa = screen.getByRole('tab', { name: 'Mapa' })
+  expect(mapa).toHaveAttribute('aria-selected', 'true')
+  expect(mapa).toHaveFocus()
+  expect(screen.getByRole('tabpanel', { name: 'Mapa' })).toBeInTheDocument()
+  await user.keyboard('{End}')
+  expect(screen.getByRole('tab', { name: 'Oportunidad' })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('ningún monto aparece sin MXN en ninguna pestaña', async () => {
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas')
+  await screen.findByRole('tab', { name: 'Resumen' })
+  const money = /\$[\d.,]+(?: mil| M)?(?: – \$[\d.,]+(?: mil| M)?)? MXN/g
+  for (const name of ['Resumen', 'Mapa', 'En línea', 'Competencia', 'Redes', 'Oportunidad']) {
+    await user.click(screen.getByRole('tab', { name }))
+    const text = (document.body.textContent ?? '').replace(money, '')
+    expect(text, `pestaña ${name}`).not.toContain('$')
+  }
+})
+
+test('calculadora precarga el precio de Mercado Libre y calcula el punto de equilibrio', async () => {
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas?tab=oportunidad')
+  const price = await screen.findByLabelText('Precio de venta (MXN)')
+  expect(price).toHaveValue(239)
+  const cost = screen.getByLabelText('Costo por pieza (MXN)')
+  await user.clear(cost)
+  await user.type(cost, '50')
+  await user.clear(price)
+  await user.type(price, '129')
+  expect(screen.getByText('26 piezas')).toBeInTheDocument()
+})
+
+test('Redes arma enlaces de búsqueda con el término', async () => {
+  at('/p/velas-aromaticas?tab=redes')
+  const tiktok = await screen.findByRole('link', { name: 'TikTok' })
+  expect(tiktok).toHaveAttribute('href', 'https://www.tiktok.com/search?q=Velas%20arom%C3%A1ticas')
+  expect(tiktok).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
+test('guardar en favoritos usa radar-favs', async () => {
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas')
+  await user.click(await screen.findByRole('button', { name: 'Guardar' }))
+  expect(JSON.parse(localStorage.getItem('radar-favs') ?? '[]')).toEqual(['velas-aromaticas'])
+  expect(screen.getByRole('button', { name: 'Guardado' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('comparar acepta hasta 3 productos válidos desde la URL', async () => {
+  reports['salsa-macha'] = { ...full, slug: 'salsa-macha', name: 'Salsa macha' }
+  reports.tenis = { ...full, slug: 'tenis', name: 'Tenis' }
+  reports.cafe = { ...full, slug: 'cafe', name: 'Café' }
+  at('/comparar?p=velas-aromaticas,salsa-macha,../x,tenis,cafe')
+  const table = await screen.findByRole('table', { name: 'Comparación de productos' })
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+})

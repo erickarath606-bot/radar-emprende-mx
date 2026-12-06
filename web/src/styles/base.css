@@ -129,7 +129,7 @@ svg.trend { width: 100%; height: auto; display: block }
 .point-card dt { color: var(--muted) }
 .point-card dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums }
 .point-card .drawer-close { top: 8px; right: 8px }
-.pointmap-canvas { position: absolute; inset: 0 }
+.pointmap .pointmap-canvas { position: absolute; inset: 0; height: 100% }
 .pointmap-error { position: absolute; inset: auto 12px 12px; padding: 10px 12px; background: var(--surface); border-radius: var(--r-sm) }
 .point-card .muted { color: var(--muted) }
 .point-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 20px; align-items: start }
@@ -139,6 +139,7 @@ svg.trend { width: 100%; height: auto; display: block }
 .filters-row label { font-size: 0.9rem; color: var(--muted) }
 .money-field { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 10px; background: var(--surface); min-height: 44px }
 .money-field:focus-within { outline: 3px solid var(--accent); outline-offset: 1px }
+.money-field::before { content: "$"; color: var(--muted) }
 .money-field span { color: var(--muted); font-size: 0.85rem }
 .money-field input, .biz-field { border: 0; background: none; font: inherit; color: var(--ink); width: 100%; min-width: 0; font-variant-numeric: tabular-nums; outline: none }
 .biz-field { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 10px; min-height: 44px; background: var(--surface) }
@@ -225,3 +226,15 @@ svg.trend { width: 100%; height: auto; display: block }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+/* Comparador y fichas */
+.compare-chart { margin: 0 }
+.compare-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 0.92rem }
+.compare-legend span { display: inline-flex; align-items: center; gap: 6px }
+.compare-pick .chip:disabled { opacity: 0.45; cursor: not-allowed }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 10px 0 }
+.facts dt { color: var(--muted) }
+.facts dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums }
+.links { list-style: none; padding: 0 }
+.chips { list-style: none; padding: 0 }
+[role="tabpanel"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--r-sm) }

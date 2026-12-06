@@ -30,7 +30,7 @@ function themeColors() {
   return {
     land: cssVarToRgb('--surface'),
     border: cssVarToRgb('--line'),
-    water: cssVarToRgb('--bg'),
+    water: cssVarToRgb('--paper'),
     dot: cssVarToRgb('--s5'),
     halo: cssVarToRgb('--surface'),
   }
@@ -57,8 +57,13 @@ export function PointMap({ points, selected, onSelect }: Props) {
     let observer: MutationObserver | null = null
     ;(async () => {
       try {
-        const ml = await import('maplibre-gl')
-        await import('maplibre-gl/dist/maplibre-gl.css')
+        const [ml, worker] = await Promise.all([
+          import('maplibre-gl'),
+          import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'),
+          import('maplibre-gl/dist/maplibre-gl.css'),
+        ])
+        // MapLibre busca su worker junto a su módulo; Vite lo mueve, así que se le da la URL.
+        ml.setWorkerUrl(worker.default)
         if (cancelled || !box.current) return
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const map = new ml.Map({

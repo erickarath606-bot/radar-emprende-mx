@@ -30,7 +30,6 @@ export function SalesFilter({ value, ceiling, shown, total, onChange }: Props) {
       <div className="filters-row">
         <label htmlFor={`${id}-min`}>Ventas mínimas (MXN)</label>
         <div className="money-field">
-          <span aria-hidden="true">$</span>
           <input
             id={`${id}-min`}
             inputMode="numeric"
@@ -42,7 +41,6 @@ export function SalesFilter({ value, ceiling, shown, total, onChange }: Props) {
         </div>
         <label htmlFor={`${id}-max`}>Ventas máximas (MXN)</label>
         <div className="money-field">
-          <span aria-hidden="true">$</span>
           <input
             id={`${id}-max`}
             inputMode="numeric"
