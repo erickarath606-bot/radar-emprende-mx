@@ -1,7 +1,7 @@
 const SOURCES = [
   { name: 'Google Trends', what: 'Interés de búsqueda de 0 a 100 en los últimos 5 años', level: 'Estado', every: 'Cada noche, por lotes', limit: 'Es interés relativo, no número de búsquedas ni de compras.' },
   { name: 'Mercado Libre', what: 'Publicaciones activas, precios y rangos de “vendidos” (por ejemplo, +500)', level: 'Ciudad del vendedor', every: 'Cada noche, por lotes', limit: 'Las ventas exactas solo las ve cada vendedor; usamos el rango que muestra la publicación.' },
-  { name: 'DENUE (INEGI)', what: 'Negocios registrados por actividad, con dirección', level: 'Localidad', every: 'Cada noche, por lotes', limit: 'Solo negocios con local; no cuenta a quien vende por redes o desde casa.' },
+  { name: 'DENUE (INEGI)', what: 'Negocios registrados por actividad, con dirección', level: 'Localidad', every: 'Cada noche, por lotes', limit: 'Solo negocios con local; no cuenta a quien vende por redes o desde casa. Trae como máximo 1 000 negocios por estado, así que en estados grandes (CDMX, Estado de México) se queda corto en productos muy comunes.' },
   { name: 'Censo 2020 (INEGI)', what: 'Población por estado y por localidad', level: 'Localidad', every: 'Fijo (2020)', limit: 'Las cifras son de 2020.' },
   { name: 'ENIGH 2024 (INEGI)', what: 'Gasto trimestral de los hogares por rubro', level: 'Estado', every: 'Fijo (2024)', limit: 'Mide rubros amplios (por ejemplo, alimentos), no productos sueltos.' },
   { name: 'ENDUTIH 2024 (INEGI)', what: 'Hogares con internet', level: 'Estado', every: 'Fijo (2024)', limit: 'Tener internet no significa comprar en línea.' },

@@ -96,3 +96,9 @@ def test_estado_que_no_respondio_no_cuenta_como_cero_negocios():
     from radar.scoring import density
     d = density({"HGO": 10}, {"HGO": 100_000, "QRO": 100_000})
     assert d == {"HGO": 10.0, "QRO": None}
+
+
+def test_redondeo_igual_que_el_worker():
+    from radar import scoring
+    # Math.round de JavaScript sube los medios; round() de Python no siempre.
+    assert scoring.round1(12.25) == 12.3 and scoring.round1(64.95) == 65.0 and scoring.round1(0.04) == 0.0

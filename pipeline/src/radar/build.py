@@ -76,6 +76,12 @@ def _points(ml: dict | None, dn: dict | None) -> list[dict] | None:
     return sorted(acc.values(), key=lambda p: (p["salesMxnMax"] or -1, p["businesses"]), reverse=True)
 
 
+def online_competition(ml: dict, pop: dict[str, int]) -> dict[str, float | None]:
+    """Vendedores de Mercado Libre por 100 mil hab. Un estado sin vendedores tiene 0, no 'sin dato'."""
+    sellers = ml.get("sellersByState") or {}
+    return density({s: sellers.get(s, 0) for s in pop}, pop)
+
+
 def report(slug: str, name: str, term: str, rubro: str) -> dict:
     tr, ml, dn, yt = trends.fetch(term), mercadolibre.fetch(term), denue.fetch(term), youtube.fetch(term)
     missing = [n for n, v in (("Google Trends", tr), ("Mercado Libre", ml), ("INEGI DENUE", dn), ("YouTube", yt)) if v is None]
@@ -85,7 +91,7 @@ def report(slug: str, name: str, term: str, rubro: str) -> dict:
         dens = density(dn["byState"], pop)
         competition = {"byState": {s: {"count": dn["byState"].get(s), "per100k": d} for s, d in dens.items()}}
     if ml is not None and dn is None:  # sin DENUE, la competencia en línea sustituye
-        dens = density(ml["sellersByState"], pop)
+        dens = online_competition(ml, pop)
     elif dn is None:
         dens = None
     opp = opportunity(

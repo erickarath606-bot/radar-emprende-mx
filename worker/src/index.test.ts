@@ -139,8 +139,9 @@ test('hay un tope diario de búsquedas nuevas para todo el sitio', async () => {
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-test('sin DENUE (ni interés) no se inventa un índice', async () => {
+test('sin DENUE ni Mercado Libre (ni interés) no se inventa un índice', async () => {
   env.DENUE_TOKEN = undefined
+  mlStatus = 500
   const body = (await (await call('velas')).json()) as { opportunity: unknown[] }
   expect(body.opportunity).toEqual([])
 })
@@ -171,4 +172,12 @@ test('otra ruta → 404', async () => {
 test('palabras comunes que contienen términos sensibles sí se analizan', async () => {
   expect((await call('vasos de cristal')).status).toBe(200)
   expect((await call('armario de madera')).status).toBe(200)
+})
+
+test('sin DENUE, los vendedores de Mercado Libre sirven de competencia (igual que Python)', async () => {
+  env.DENUE_TOKEN = undefined
+  const body = (await (await call('velas')).json()) as { opportunity: { state: string; reason: string }[]; competition: unknown }
+  expect(body.competition).toBeNull()
+  expect(body.opportunity).toHaveLength(32)
+  expect(body.opportunity.some((o) => o.reason === 'sin_datos_competencia')).toBe(false)
 })

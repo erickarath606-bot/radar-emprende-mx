@@ -76,10 +76,24 @@ test('un reporte con todas las secciones vacías también es estado vacío', asy
   expect(await screen.findByRole('heading', { name: 'No encontramos datos de «Vacío»' })).toBeInTheDocument()
 })
 
-test('ficha parcial avisa', async () => {
-  reports['velas-aromaticas'] = { ...full, partial: true }
+test('ficha parcial sin índice avisa que ambos llegan mañana', async () => {
+  reports['velas-aromaticas'] = { ...full, partial: true, opportunity: [] }
   at('/p/velas-aromaticas')
   expect(await screen.findByText(/El interés de búsqueda y el Índice de Oportunidad estarán listos mañana/)).toBeInTheDocument()
+})
+
+test('ficha parcial con índice no promete lo que ya muestra', async () => {
+  reports['velas-aromaticas'] = { ...full, partial: true }
+  at('/p/velas-aromaticas')
+  expect(await screen.findByText(/El interés de búsqueda llega mañana; el Índice de Oportunidad de hoy se calculó sin él/)).toBeInTheDocument()
+  expect(screen.queryByText(/Índice de Oportunidad estarán listos mañana/)).not.toBeInTheDocument()
+})
+
+test('Mercado Libre que respondió sin publicaciones en pesos no dice que falló', async () => {
+  reports['velas-aromaticas'] = { ...full, marketplace: null, missing: [] }
+  at('/p/velas-aromaticas?tab=en-linea')
+  expect(await screen.findByText(/Mercado Libre no tiene publicaciones en pesos/)).toBeInTheDocument()
+  expect(screen.queryByText(/no respondió/)).not.toBeInTheDocument()
 })
 
 test('avisa la corrección del buscador', async () => {
@@ -155,7 +169,7 @@ test('búsqueda libre pide el reporte en vivo al Worker', async () => {
   vi.stubEnv('VITE_LIVE_URL', 'https://live.test')
   at('/p/llaveros-de-resina?libre=1&q=llaveros%20de%20resina')
   expect(await screen.findByRole('heading', { level: 1, name: 'Llaveros de resina' })).toBeInTheDocument()
-  expect(screen.getByText(/estarán listos mañana/)).toBeInTheDocument()
+  expect(screen.getByText(/El interés de búsqueda llega mañana/)).toBeInTheDocument()
 })
 
 test('búsqueda libre muestra el mensaje del Worker cuando se excede el límite', async () => {

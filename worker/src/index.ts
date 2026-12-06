@@ -74,6 +74,12 @@ async function build(term: string, env: Env) {
   if (yt.status === 'rejected') missing.push('YouTube')
   const counts = dn.status === 'fulfilled' ? dn.value : null
   const per100k = counts ? density(counts, POPULATION) : null
+  // Sin DENUE, la competencia en línea sustituye (igual que pipeline/src/radar/build.py).
+  const sellers = ml.status === 'fulfilled' ? ml.value?.sellersByState : undefined
+  // Un estado sin vendedores tiene 0, no "sin dato".
+  const onlineCompetition = !counts && sellers
+    ? density(Object.fromEntries(Object.keys(POPULATION).map((st) => [st, sellers[st] ?? 0])), POPULATION)
+    : null
   const date = today()
   const sources = [
     { name: 'INEGI Censo 2020', url: 'https://www.inegi.org.mx/programas/ccpv/2020/', date },
@@ -94,7 +100,7 @@ async function build(term: string, env: Env) {
       ? { byState: Object.fromEntries(Object.keys(POPULATION).map((st) => [st, { count: counts[st] ?? null, per100k: per100k?.[st] ?? null }])) }
       : null,
     social: yt.status === 'fulfilled' ? yt.value : null,
-    opportunity: opportunity(null, POPULATION, SPEND, INTERNET, per100k),
+    opportunity: opportunity(null, POPULATION, SPEND, INTERNET, per100k ?? onlineCompetition),
     points: null,
     sources,
     missing,

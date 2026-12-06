@@ -86,7 +86,11 @@ function Ficha({ report }: { report: ProductReport }) {
         </p>
       )}
       {report.partial && (
-        <p className="banner">El interés de búsqueda y el Índice de Oportunidad estarán listos mañana. Lo demás ya está al día.</p>
+        <p className="banner">
+          {report.opportunity.length > 0
+            ? 'El interés de búsqueda llega mañana; el Índice de Oportunidad de hoy se calculó sin él y puede cambiar.'
+            : 'El interés de búsqueda y el Índice de Oportunidad estarán listos mañana. Lo demás ya está al día.'}
+        </p>
       )}
       {report.missing.length > 0 && (
         <p className="banner">No respondieron en la última actualización: {report.missing.join(', ')}. Esas cifras no aparecen.</p>

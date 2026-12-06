@@ -117,3 +117,8 @@ def test_explorar_ignora_terminos_libres_y_reportes_sin_competencia(tmp_path: Pa
     explore = json.loads((tmp_path / "explore.json").read_text(encoding="utf-8"))
     slugs = {e["slug"] for rows in explore["byState"].values() for e in rows}
     assert slugs == {"velas-aromaticas"}
+
+
+def test_estado_sin_vendedores_en_linea_cuenta_como_cero():
+    pop = {"HGO": 100_000, "COL": 100_000}
+    assert build.online_competition({"sellersByState": {"HGO": 3}}, pop) == {"HGO": 3.0, "COL": 0.0}

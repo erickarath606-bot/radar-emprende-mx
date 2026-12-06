@@ -19,6 +19,11 @@ HUECO_REAL_MIN = 65.0
 Series = dict[str, float | None] | None
 
 
+def round1(x: float) -> float:
+    """Un decimal, medios hacia arriba, igual que Math.round(10 * x) / 10 en el Worker."""
+    return math.floor(10 * x + 0.5) / 10
+
+
 def density(counts: dict[str, int], pop: dict[str, int]) -> dict[str, float | None]:
     """Negocios por cada 100 mil habitantes; None si no hay población o el estado no respondió."""
     return {
@@ -86,6 +91,6 @@ def opportunity(
         raw = sum(
             w * ((1 - f[k]) if k == "competition" else f[k]) for k, w in active.items()
         )
-        score = round(100 * raw / total, 1) if total else 0.0
+        score = round1(100 * raw / total) if total else 0.0
         result.append({"state": s.code, "score": score, "reason": _reason(f, score)})
     return sorted(result, key=lambda x: x["score"], reverse=True)

@@ -82,7 +82,8 @@ export function MapTab({ report }: P) {
 
 export function OnlineTab({ report }: P) {
   const m = report.marketplace
-  if (!m) return <Missing what="Mercado Libre" />
+  if (!m && report.missing.includes('Mercado Libre')) return <Missing what="Mercado Libre" />
+  if (!m) return <p className="note">Mercado Libre no tiene publicaciones en pesos (MXN) para este producto. Puede ser una buena señal de hueco, o que se vende con otro nombre.</p>
   return (
     <div className="grid-2">
       <section className="panel">
