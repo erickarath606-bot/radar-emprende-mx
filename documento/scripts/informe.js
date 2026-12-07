@@ -102,7 +102,7 @@ const portada = [
 const preliminares = [
   new Paragraph({ text: 'Resumen', heading: HeadingLevel.HEADING_1 }),
   p('Radar Emprende MX es un sitio web gratuito y abierto que construí para que una persona que quiere emprender escriba un producto y vea en qué estados de México lo buscan, cuántos negocios ya lo venden, a qué precio se ofrece en línea y en qué lugares no parece haber nadie vendiéndolo. Ninguna fuente pública mexicana informa cuánto se vende de un producto por ciudad; por eso el sitio combina cinco aproximaciones con nombre y fecha: Google Trends, la API de Mercado Libre México, el DENUE de INEGI, la YouTube Data API y tres levantamientos de INEGI (Censo 2020, ENIGH 2024 y ENDUTIH 2024). Con ellas calcula un Índice de Oportunidad de 0 a 100 por estado y asigna a cada estado una razón explícita, por ejemplo «hueco real» o «bajo poder de compra».'),
-  p('El código lo escribió Claude, el modelo de inteligencia artificial de Anthropic (Claude Opus 5.5), dentro de la aplicación de escritorio Claude, a partir de los requisitos, decisiones y diseños que yo le di. Yo bosquejé la interfaz en Figma, definí el alcance y aprobé cada etapa. El resultado tiene tres partes que no dependen de mi computadora: un trabajo nocturno en GitHub Actions que genera los datos, el sitio en Cloudflare Pages y un Worker de Cloudflare para búsquedas fuera del catálogo. La versión entregada pasa 154 pruebas automatizadas, se revisó en cinco anchos de pantalla y tres temas de color, y no presenta errores graves de accesibilidad según axe-core.'),
+  p('El código lo escribió Claude, el modelo de inteligencia artificial de Anthropic (Claude Opus 5.5), dentro de la aplicación de escritorio Claude, a partir de los requisitos, decisiones y diseños que yo le di. Yo bosquejé la interfaz en Figma, definí el alcance y aprobé cada etapa. El resultado tiene tres partes que no dependen de mi computadora: un trabajo nocturno en GitHub Actions que genera los datos, el sitio, servido como archivos estáticos desde Cloudflare Workers, y otro Worker de Cloudflare para búsquedas fuera del catálogo. La versión entregada pasa 154 pruebas automatizadas, se revisó en cinco anchos de pantalla y tres temas de color, y no presenta errores graves de accesibilidad según axe-core.'),
   p([t('Palabras clave: ', { bold: true }), t('emprendimiento, datos abiertos, INEGI, inteligencia artificial generativa, diseño de interfaces, accesibilidad web.')]),
   new Paragraph({ text: 'Abstract', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }),
   p('Radar Emprende MX is a free, open website I built so that aspiring entrepreneurs in Mexico can type a product and see which states search for it, how many businesses already sell it, the price range it is offered at online, and where nobody seems to be selling it yet. No Mexican public source reports unit sales by city, so the site combines five named and dated proxies: Google Trends, the Mercado Libre Mexico API, INEGI\'s DENUE business directory, the YouTube Data API, and three INEGI surveys (2020 Census, ENIGH 2024, ENDUTIH 2024). From them it computes a 0–100 Opportunity Index per state and labels each state with an explicit reason.'),
@@ -114,7 +114,7 @@ const preliminares = [
 
 // ---------- cuerpo ----------
 const urlText = SITE
-  ? [t('El sitio está publicado en '), new ExternalHyperlink({ link: SITE, children: [t(SITE, { style: 'Hyperlink' })] }), t('. El trabajo nocturno lo actualiza cada día a las 2:00 a. m., hora del centro de México.')]
+  ? [t('El sitio está publicado en '), new ExternalHyperlink({ link: SITE, children: [t(SITE, { style: 'Hyperlink' })] }), t('. El trabajo nocturno lo actualiza cada día a las 2:00 a. m., hora del centro de México. Lo planeé para Cloudflare Pages, pero al publicarlo Cloudflare ya había integrado Pages dentro de Workers; el sitio quedó como archivos estáticos de un Worker, con el mismo costo cero y sin cambiar el código.')]
   : [t('Al cerrar este informe el sitio está listo para publicarse; la dirección será '), placeholder('https://radar-emprende.pages.dev'), t(' cuando termine la configuración de cuentas descrita en el Anexo A.')]
 
 const cuerpo = [
@@ -186,7 +186,7 @@ const cuerpo = [
     ['Sitio web', 'React 19, Vite 8, TypeScript, React Router, MapLibre GL JS, Vitest, Testing Library', 'Gratis'],
     ['Búsqueda en vivo', 'Cloudflare Workers y Workers KV, Wrangler', 'Gratis hasta 100 mil peticiones al día'],
     ['Automatización', 'GitHub Actions (cada noche y al publicar)', 'Gratis en repositorio público'],
-    ['Publicación', 'Cloudflare Pages', 'Gratis'],
+    ['Publicación', 'Cloudflare Workers (archivos estáticos)', 'Gratis'],
     ['Verificación', 'Playwright con Chromium, axe-core', 'Gratis'],
     ['Diseño', 'Figma (bocetos), maqueta HTML, Graphviz y matplotlib (figuras)', 'Gratis en su plan básico'],
   ], [2100, 5560, 1700], 'Elegí solo herramientas de uso gratuito, porque el sitio tenía que funcionar sin pagar servidores.'),

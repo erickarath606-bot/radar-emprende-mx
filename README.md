@@ -9,7 +9,7 @@ Nadie publica ventas exactas por ciudad. El sitio junta datos públicos que se a
 | Parte | Carpeta | Dónde corre | Costo |
 |---|---|---|---|
 | Datos nocturnos (Python) | `pipeline/` | GitHub Actions, 2:00 a. m. hora del centro | Gratis en repositorio público |
-| Sitio (React + Vite) | `web/` | Cloudflare Pages | Gratis |
+| Sitio (React + Vite) | `web/` | Cloudflare Workers (archivos estáticos) | Gratis |
 | Búsqueda libre en vivo | `worker/` | Cloudflare Workers + KV | Gratis hasta 100 mil peticiones al día |
 
 Tu computadora no tiene que estar prendida: los datos se generan y el sitio se publica en servidores de GitHub y Cloudflare.
@@ -45,13 +45,8 @@ Antes de subirlo, revisa qué correo firma tus commits con `git config user.emai
    ```
 
 3. Copia los dos `id` que te devuelve en `worker/wrangler.toml`, en lugar de `REEMPLAZAR_CON_ID_...`.
-4. Crea el proyecto de Pages:
-
-   ```powershell
-   npx wrangler pages project create radar-emprende --production-branch main
-   ```
-
-5. En el panel, *My Profile → API Tokens → Create Token*, usa la plantilla **Edit Cloudflare Workers** y agrega el permiso **Account → Cloudflare Pages → Edit** y **Account → Workers KV Storage → Edit**. Guarda el token; lo usarás en el paso 4. Tu *Account ID* aparece en la página principal del panel.
+4. El sitio se publica como archivos estáticos en Workers (Pages ya forma parte de Workers); su configuración está en `web/wrangler.jsonc` y no hay que crear nada más.
+5. En el panel, *My Profile → API Tokens → Create Token*, usa la plantilla **Edit Cloudflare Workers** y agrega el permiso **Account → Workers KV Storage → Edit**. Guarda el token; lo usarás en el paso 4. Tu *Account ID* aparece en la página principal del panel.
 6. Crea un **segundo** token, solo con **Account → Workers KV Storage → Edit**. Es el que usa el trabajo nocturno para leer la cola; como ese trabajo procesa lo que escribe cualquier visitante, no debe tener permiso para publicar el sitio.
 
 ### 3. Llaves de datos (todas gratis)
@@ -109,7 +104,7 @@ cd worker; npx wrangler secret put DENUE_TOKEN; npx wrangler secret put YOUTUBE_
 ### 5. Primer despliegue
 
 1. Sube los cambios de `wrangler.toml` a `main`. El flujo «Publicar sitio» corre solo.
-2. Cuando termine, el sitio queda en `https://radar-emprende.pages.dev` y el Worker en `https://radar-emprende-live.<tu-subdominio>.workers.dev`.
+2. Cuando termine, el sitio queda en `https://radar-emprende.<tu-subdominio>.workers.dev` y el Worker en `https://radar-emprende-live.<tu-subdominio>.workers.dev`.
 3. Guarda la dirección del Worker como variable del repositorio para que el buscador libre la use, y vuelve a publicar:
 
    ```powershell
@@ -120,7 +115,7 @@ cd worker; npx wrangler secret put DENUE_TOKEN; npx wrangler secret put YOUTUBE_
    gh workflow run "Publicar sitio"
    ```
 
-4. Si tu dirección de Pages es otra, cámbiala en `ALLOWED_ORIGINS` de `worker/wrangler.toml`.
+4. Si la dirección del sitio es otra, cámbiala en `ALLOWED_ORIGINS` de `worker/wrangler.toml`.
 5. Para no esperar a la noche, corre los datos a mano: `gh workflow run "Datos nocturnos"`.
 
 ## Trabajar en local

@@ -51,7 +51,7 @@ digraph G {
     gt [label="Google Trends"]; ml [label="API Mercado Libre"]; dn [label="DENUE (INEGI)"]; yt [label="YouTube Data API"]; inegi [label="Censo 2020\nENIGH 2024\nENDUTIH 2024"]; }
   gha [label="GitHub Actions\n(trabajo nocturno, Python)", fillcolor="#FCE4F0", color="#D1006F"];
   repo [label="Repositorio\nweb/public/data/*.json"];
-  pages [label="Cloudflare Pages\nsitio React + Vite", fillcolor="#FCE4F0", color="#D1006F"];
+  pages [label="Cloudflare Workers\nsitio estático React + Vite", fillcolor="#FCE4F0", color="#D1006F"];
   worker [label="Cloudflare Worker\nbúsqueda en vivo", fillcolor="#FCE4F0", color="#D1006F"];
   kv [label="Workers KV\ncaché y cola", shape=cylinder];
   user [label="Persona que emprende\n(navegador)", shape=ellipse, fillcolor="white"];

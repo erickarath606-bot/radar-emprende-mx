@@ -5,14 +5,14 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://radar-emprende.pages.dev,http://localhost:5173"
+ALLOWED_ORIGINS = "https://radar-emprende.radar-emprende-worker.workers.dev,http://localhost:5173"
 
 # Crea los dos espacios con `npx wrangler kv namespace create RADAR_CACHE` y `... RADAR_QUEUE`
 # y pega aquí los id que te devuelva.
 [[kv_namespaces]]
 binding = "RADAR_CACHE"
-id = "REEMPLAZAR_CON_ID_DE_RADAR_CACHE"
+id = "c8acb0e797ea42768044274a1a200460"
 
 [[kv_namespaces]]
 binding = "RADAR_QUEUE"
-id = "REEMPLAZAR_CON_ID_DE_RADAR_QUEUE"
+id = "d8f73b3b340c4f1b947026fc26a23b94"

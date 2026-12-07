@@ -1,0 +1,6 @@
+// Sitio estático servido por Cloudflare Workers (Pages ya forma parte de Workers).
+{
+  "name": "radar-emprende",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
