@@ -117,6 +117,7 @@ svg.trend { width: 100%; height: auto; display: block }
 .table { width: 100%; border-collapse: collapse; font-size: 0.95rem }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
 .table th { font-weight: 700; color: var(--muted); font-size: 0.85rem }
+.table td.wrap { overflow-wrap: anywhere } /* nombres de tienda sin espacios no empujan el precio fuera de la pantalla */
 .table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
 .links { display: flex; flex-wrap: wrap; gap: 10px }
 

@@ -87,7 +87,7 @@ function ShopList({ s }: { s: Shopping }) {
           <tbody>
             {s.items.map((it, i) => (
               <tr key={`${it.store}-${it.price}-${i}`}>
-                <td>
+                <td className="wrap">
                   {it.title}<br />
                   <small>{it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer nofollow">{it.store || 'Ver tienda'}</a> : it.store}</small>
                 </td>
