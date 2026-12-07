@@ -179,7 +179,8 @@ export default {
     const headers = cors(request.headers.get('Origin'), env)
     try {
       return await handle(request, env, headers)
-    } catch {
+    } catch (e) {
+      console.error('radar-live', e instanceof Error ? e.message : e) // se ve en wrangler tail
       return reply({ error: 'La búsqueda en vivo no respondió. Intenta de nuevo en unos minutos.' }, 503, headers)
     }
   },
