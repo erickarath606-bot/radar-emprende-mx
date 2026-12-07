@@ -9,12 +9,21 @@ function num(raw: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
-export function Calculator({ suggestedPrice }: { suggestedPrice: number | null }) {
+type Props = { suggestedPrice: number | null; typicalLow?: number | null; typicalHigh?: number | null }
+
+const POSITION = {
+  debajo: 'Tu precio está por debajo del rango típico: vendes más barato que la mayoría.',
+  dentro: 'Tu precio está dentro del rango típico de la competencia.',
+  arriba: 'Tu precio está por encima del rango típico: necesitarás algo que lo justifique (calidad, marca, entrega).',
+} as const
+
+export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = null }: Props) {
   const id = useId()
   const [cost, setCost] = useState('')
   const [price, setPrice] = useState(suggestedPrice ? String(suggestedPrice) : '')
   const [fixed, setFixed] = useState(String(DEFAULT_FIXED))
-  const r = calcMargin({ cost: num(cost), price: num(price), fixedMonthly: num(fixed) })
+  const [units, setUnits] = useState('')
+  const r = calcMargin({ cost: num(cost), price: num(price), fixedMonthly: num(fixed), expectedUnits: num(units), typicalLow, typicalHigh })
   const ready = cost !== '' && price !== ''
 
   const field = (key: string, label: string, value: string, set: (v: string) => void, hint?: string) => (
@@ -41,6 +50,7 @@ export function Calculator({ suggestedPrice }: { suggestedPrice: number | null }
         {field('cost', 'Costo por pieza (MXN)', cost, setCost)}
         {field('price', 'Precio de venta (MXN)', price, setPrice, suggestedPrice ? 'Precargado con el precio típico en Mercado Libre.' : undefined)}
         {field('fixed', 'Gastos fijos al mes (MXN)', fixed, setFixed)}
+        {field('units', 'Piezas que esperas vender al mes', units, setUnits, 'Opcional: para ver ingreso y ganancia del mes.')}
       </div>
       {ready ? (
         <div className="calc-out" aria-live="polite">
@@ -50,6 +60,17 @@ export function Calculator({ suggestedPrice }: { suggestedPrice: number | null }
             <b>{r.breakEvenUnits === null ? 'No alcanza' : `${formatInt(r.breakEvenUnits)} piezas`}</b>
             <span>{r.breakEvenUnits === null ? 'el precio no cubre el costo por pieza' : 'al mes para cubrir gastos fijos'}</span>
           </div>
+          {r.monthlyRevenue !== null && (
+            <div className="kpi"><b>{formatMXN(r.monthlyRevenue)}</b><span>ingreso al mes</span></div>
+          )}
+          {r.monthlyProfit !== null && (
+            <div className="kpi"><b>{formatMXN(r.monthlyProfit)}</b><span>{r.monthlyProfit < 0 ? 'pérdida al mes' : 'ganancia al mes, ya con gastos fijos'}</span></div>
+          )}
+          {r.pricePosition && typicalLow !== null && typicalHigh !== null && (
+            <p className="sub calc-note">
+              {POSITION[r.pricePosition]} Rango típico en Mercado Libre: {formatMXN(typicalLow)} a {formatMXN(typicalHigh)}.
+            </p>
+          )}
         </div>
       ) : (
         <p className="sub">Escribe el costo por pieza para ver el resultado.</p>

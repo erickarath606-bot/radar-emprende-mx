@@ -213,3 +213,40 @@ test('estado que DENUE no respondió muestra guion, no cero', async () => {
   const row = (await screen.findByRole('cell', { name: 'Colima' })).closest('tr')!
   expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Colima', '—', '—'])
 })
+
+test('la pestaña Negocios lista cada negocio con su enlace a Google Maps y sus porcentajes', async () => {
+  reports = {
+    'velas-aromaticas': {
+      ...full,
+      businesses: {
+        total: 3,
+        list: [
+          { name: 'VELAS LUZ', activity: 'Comercio al por menor de regalos', size: '0 a 5 personas', address: 'CALLE HIDALGO 12', city: 'Pachuca de Soto', state: 'HGO', lat: 20.1, lon: -98.7, web: 'javascript:alert(1)' },
+          { name: 'CERERA QRO', activity: 'Fabricación de velas', size: '11 a 30 personas', address: 'AV. ZARAGOZA 3', city: 'Querétaro', state: 'QRO', lat: 20.6, lon: -100.4, web: 'www.cerera.mx' },
+        ],
+        bySize: { '0 a 5 personas': 2, '11 a 30 personas': 1 },
+        byActivity: [{ name: 'Comercio al por menor de regalos', count: 2 }, { name: 'Fabricación de velas', count: 1 }],
+      },
+    },
+  }
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas')
+  await user.click(await screen.findByRole('tab', { name: 'Negocios' }))
+  const list = screen.getByRole('region', { name: 'Lista de negocios' })
+  expect(within(list).getAllByRole('row')).toHaveLength(3)
+  expect(within(list).getAllByRole('link', { name: 'Google Maps' })[0]).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=20.1%2C-98.7')
+  // un sitio con esquema peligroso no se enlaza; uno sin esquema se abre con https
+  expect(within(list).getAllByRole('link', { name: 'Sitio web' })).toHaveLength(1)
+  expect(within(list).getByRole('link', { name: 'Sitio web' })).toHaveAttribute('href', 'https://www.cerera.mx/')
+  expect(within(screen.getByRole('list', { name: 'Negocios por tamaño' })).getByText(/66.7 %/)).toBeInTheDocument()
+
+  await user.type(screen.getByLabelText('Buscar por nombre, ciudad o actividad'), 'querétaro')
+  expect(within(list).getAllByRole('row')).toHaveLength(2)
+})
+
+test('sin DENUE la pestaña Negocios explica de dónde saldrá la lista', async () => {
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas')
+  await user.click(await screen.findByRole('tab', { name: 'Negocios' }))
+  expect(screen.getByText(/La lista de negocios sale del DENUE/)).toBeInTheDocument()
+})

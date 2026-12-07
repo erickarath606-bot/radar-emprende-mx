@@ -25,6 +25,27 @@ export interface Point {
   salesMxnMax: number | null
 }
 
+/** Un negocio registrado en el DENUE (INEGI); dirección y coordenadas son las públicas del directorio. */
+export interface Business {
+  name: string
+  activity: string
+  size: string
+  address: string
+  city: string
+  state: StateCode
+  lat: number
+  lon: number
+  web: string
+}
+
+export interface Businesses {
+  /** Todos los negocios encontrados (hasta 1 000 por estado); `list` es una muestra repartida entre estados. */
+  total: number
+  list: Business[]
+  bySize: Record<string, number>
+  byActivity: { name: string; count: number }[]
+}
+
 export interface ProductReport {
   slug: string
   name: string
@@ -42,6 +63,8 @@ export interface ProductReport {
   social: { videos: number; views: number } | null
   opportunity: { state: StateCode; score: number; reason: Reason }[]
   points: Point[] | null
+  /** Falta en los reportes generados antes de que existiera. */
+  businesses?: Businesses | null
   sources: Source[]
   missing: string[]
 }

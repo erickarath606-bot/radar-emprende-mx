@@ -38,7 +38,14 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     })
   }
   if (denueFailState && url.includes('inegi.org.mx') && url.includes(`/${denueFailState}/1/`)) return new Response('x', { status: 500 })
-  if (url.includes('inegi.org.mx')) return Response.json([{ Ubicacion: 'Pachuca de Soto, Pachuca de Soto, HIDALGO' }])
+  if (url.includes('inegi.org.mx/') && url.includes('/13/1/')) {
+    return Response.json([{
+      Nombre: 'VELAS LUZ', Clase_actividad: 'Comercio al por menor de artículos de regalo', Estrato: '0 a 5 personas',
+      Tipo_vialidad: 'CALLE', Calle: 'HIDALGO', Num_Exterior: '12', Colonia: 'CENTRO', CP: '42000',
+      Ubicacion: 'Pachuca de Soto, Pachuca de Soto, HIDALGO', Sitio_internet: '', Latitud: '20.1', Longitud: '-98.7',
+    }])
+  }
+  if (url.includes('inegi.org.mx')) return Response.json([])
   if (url.includes('youtube/v3/search')) return Response.json({ pageInfo: { totalResults: 40 }, items: [{ id: { videoId: 'a' } }] })
   if (url.includes('youtube/v3/videos')) return Response.json({ items: [{ statistics: { viewCount: '1200' } }] })
   return new Response('no', { status: 404 })
@@ -78,6 +85,15 @@ test('reporte parcial con montos de Mercado Libre y oportunidad sin interés', a
   expect(body).toMatchObject({ slug: 'velas-de-soya', name: 'Velas de soya', partial: true, trends: null, points: null, missing: [] })
   expect(body.marketplace).toMatchObject({ listings: 812, priceP25: 184, priceP75: 294, sellersByState: { HGO: 1, CDMX: 1 } })
   expect(body.competition.byState.HGO.count).toBe(1)
+  expect(body.businesses).toEqual({
+    total: 1,
+    list: [{
+      name: 'VELAS LUZ', activity: 'Comercio al por menor de artículos de regalo', size: '0 a 5 personas',
+      address: 'CALLE HIDALGO 12, CENTRO, CP 42000', city: 'Pachuca de Soto', state: 'HGO', lat: 20.1, lon: -98.7, web: '',
+    }],
+    bySize: { '0 a 5 personas': 1 },
+    byActivity: [{ name: 'Comercio al por menor de artículos de regalo', count: 1 }],
+  })
   expect(body.opportunity).toHaveLength(32)
   expect(r.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
 })

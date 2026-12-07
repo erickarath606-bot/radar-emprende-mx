@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { SourceNote } from '../components/SourceNote'
 import { Tabs } from '../components/Tabs'
+import { BusinessTab } from '../components/product/BusinessTab'
 import { CompetitionTab, MapTab, OnlineTab, OpportunityTab, SocialTab, SummaryTab } from '../components/product/panels'
 import { fetchLive, type LiveResult } from '../data/live'
 import { loadCatalog, loadProduct } from '../data/load'
@@ -14,6 +15,7 @@ import { loadFavs, toggleFav } from '../lib/favs'
 const TABS = [
   { id: 'resumen', label: 'Resumen', Panel: SummaryTab },
   { id: 'mapa', label: 'Mapa', Panel: MapTab },
+  { id: 'negocios', label: 'Negocios', Panel: BusinessTab },
   { id: 'en-linea', label: 'En línea', Panel: OnlineTab },
   { id: 'competencia', label: 'Competencia', Panel: CompetitionTab },
   { id: 'redes', label: 'Redes', Panel: SocialTab },

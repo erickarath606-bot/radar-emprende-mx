@@ -27,7 +27,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 /* Botones y campos */
 .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--r-sm); padding: 10px 16px; font-weight: 700; cursor: pointer; text-decoration: none; background: var(--accent); color: var(--accent-ink) }
 .btn.secondary { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line) }
-.field { display: grid; gap: 4px; font-size: 0.9rem; font-weight: 700 }
+.field { display: grid; align-content: start; gap: 4px; font-size: 0.9rem; font-weight: 700 }
 .field input, .field select { border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r-sm); padding: 8px 10px; font-weight: 400; min-width: 0 }
 
 /* Buscador */
@@ -240,3 +240,25 @@ svg.trend { width: 100%; height: auto; display: block }
 .links { list-style: none; padding: 0 }
 .chips { list-style: none; padding: 0 }
 [role="tabpanel"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: var(--r-sm) }
+
+/* Negocios: barras de porcentaje, filtros y lista */
+.share-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px }
+.share-list li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; font-size: 0.92rem }
+.share-name { overflow-wrap: anywhere }
+.share-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+.share-bar i { display: block; height: 100%; background: var(--s5); border-radius: 4px }
+.share-num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap }
+.share-num small { font-weight: 400; color: var(--muted) }
+.biz-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin: 12px 0 4px }
+.biz-table { min-width: 620px }
+.biz-table td { vertical-align: top }
+.links-cell { white-space: nowrap }
+.links-cell a { display: block }
+.seller-mix dd { font-variant-numeric: tabular-nums }
+.calc-note { grid-column: 1 / -1; margin: 4px 0 0 }
+.point-card .chip { margin-top: 8px; display: inline-block }
+@media (max-width: 640px) {
+  .share-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .share-bar { grid-column: 1 / -1; grid-row: 2 }
+  .biz-filters { grid-template-columns: minmax(0, 1fr) }
+}

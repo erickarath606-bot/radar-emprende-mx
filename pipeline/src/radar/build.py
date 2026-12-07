@@ -114,6 +114,7 @@ def report(slug: str, name: str, term: str, rubro: str) -> dict:
         "social": yt,
         "opportunity": opp,
         "points": _points(ml, dn),
+        "businesses": (dn or {}).get("businesses"),
         "sources": [{"name": n, "url": SOURCES[n], "date": TODAY} for n in used],
         "missing": missing,
     }

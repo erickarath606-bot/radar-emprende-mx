@@ -40,7 +40,8 @@ export function SummaryTab({ report }: P) {
 }
 
 export function MapTab({ report }: P) {
-  const points = report.points ?? []
+  const points = useMemo(() => report.points ?? [], [report.points])
+  const businesses = useMemo(() => report.businesses?.list ?? [], [report.businesses])
   const ceiling = useMemo(() => salesCeiling(points), [points])
   const [filter, setFilter] = useState<PointFilter>({ min: 0, max: ceiling, minBusinesses: 0 })
   const [selected, setSelected] = useState<Point | null>(null)
@@ -50,23 +51,26 @@ export function MapTab({ report }: P) {
   return (
     <>
       <section className="panel">
-        <h2>Ciudades y pueblos con ventas o negocios</h2>
+        <h2>Dónde se vende en México</h2>
         <p className="sub">
-          Ventas estimadas en línea (vendedores de Mercado Libre × vendidos × precio) y negocios registrados en el DENUE.
-          Son rangos aproximados, no ventas exactas.
+          Puntos oscuros: cada negocio registrado en el DENUE, en su ubicación real; tócalo para ver su dirección.
+          Círculos de color: ciudades con ventas en línea estimadas (vendedores de Mercado Libre × vendidos × precio). Son rangos
+          aproximados, no ventas exactas.
         </p>
-        {points.length === 0 ? (
+        {points.length === 0 && businesses.length === 0 ? (
           <p className="note">
-            Aún no hay puntos para {lower}: se necesitan datos de Mercado Libre o del DENUE, que no respondieron en la
+            Aún no hay lugares para {lower}: se necesitan datos de Mercado Libre o del DENUE, que no respondieron en la
             última actualización. Abajo está el interés por estado.
           </p>
         ) : (
-          <div className="point-layout">
-            <PointMap points={shown} selected={selected} onSelect={setSelected} />
-            <div>
-              <SalesFilter value={filter} ceiling={ceiling} shown={shown.length} total={points.length} onChange={setFilter} />
-              <PointList points={shown} selected={selected} onSelect={setSelected} />
-            </div>
+          <div className={points.length ? 'point-layout' : undefined}>
+            <PointMap points={shown} selected={selected} onSelect={setSelected} businesses={businesses} />
+            {points.length > 0 && (
+              <div>
+                <SalesFilter value={filter} ceiling={ceiling} shown={shown.length} total={points.length} onChange={setFilter} />
+                <PointList points={shown} selected={selected} onSelect={setSelected} />
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -181,7 +185,7 @@ export function OpportunityTab({ report }: P) {
         <p className="sub">Cómo se calcula: página «Cómo leemos los datos».</p>
         {report.opportunity.length ? <OpportunityList items={report.opportunity} limit={32} /> : <p className="sub">Se calcula cuando haya interés de búsqueda.</p>}
       </section>
-      <Calculator suggestedPrice={price} />
+      <Calculator suggestedPrice={price} typicalLow={m?.priceP25 ?? null} typicalHigh={m?.priceP75 ?? null} />
     </div>
   )
 }

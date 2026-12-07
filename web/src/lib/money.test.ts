@@ -17,7 +17,7 @@ test('formato compacto', () => {
 })
 
 test('calculadora de margen', () => {
-  expect(calcMargin({ cost: 50, price: 129, fixedMonthly: 2000 })).toEqual({ margin: 79, marginPct: 61.2, breakEvenUnits: 26 })
+  expect(calcMargin({ cost: 50, price: 129, fixedMonthly: 2000 })).toMatchObject({ margin: 79, marginPct: 61.2, breakEvenUnits: 26 })
   expect(calcMargin({ cost: 150, price: 129, fixedMonthly: 2000 }).breakEvenUnits).toBeNull()
   expect(calcMargin({ cost: 0, price: 0, fixedMonthly: 0 }).marginPct).toBeNull()
 })

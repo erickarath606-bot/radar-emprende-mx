@@ -6,7 +6,7 @@ import pytest
 
 from radar import build
 
-TOP_KEYS = {"slug", "name", "updated", "partial", "trends", "marketplace", "competition", "social", "opportunity", "points", "sources", "missing"}
+TOP_KEYS = {"slug", "name", "updated", "partial", "trends", "marketplace", "competition", "social", "opportunity", "points", "businesses", "sources", "missing"}
 
 
 @pytest.fixture
@@ -23,6 +23,7 @@ def fake_sources(monkeypatch):
     monkeypatch.setattr(build.denue, "fetch", lambda t: {
         "byState": {"HGO": 3, "QRO": 0},
         "byLocality": [{"state": "HGO", "locality": "PACHUCA DE SOTO", "count": 2}],
+        "businesses": {"total": 3, "list": [], "bySize": {"0 a 5 personas": 3}, "byActivity": []},
     })
     monkeypatch.setattr(build.youtube, "fetch", lambda t: None)
     monkeypatch.setattr(build.queue, "pull", lambda: [])
@@ -50,6 +51,16 @@ def test_puntos_por_localidad(tmp_path: Path, fake_sources):
     assert pachuca["state"] == "HGO" and pachuca["businesses"] == 2 and pachuca["sellers"] == 1
     assert pachuca["salesMxnMin"] == 10000 and pachuca["salesMxnMax"] == 15000
     assert all(p["name"] != "Ciudad Imaginaria" for p in report["points"])
+
+
+def test_negocios_del_denue_llegan_al_reporte(tmp_path: Path, fake_sources, monkeypatch):
+    build.main(limit=None, only=["velas-aromaticas"], out=tmp_path)
+    report = json.loads((tmp_path / "products" / "velas-aromaticas.json").read_text(encoding="utf-8"))
+    assert report["businesses"]["total"] == 3 and report["businesses"]["bySize"] == {"0 a 5 personas": 3}
+    monkeypatch.setattr(build.denue, "fetch", lambda t: None)
+    build.main(limit=None, only=["velas-aromaticas"], out=tmp_path)
+    report = json.loads((tmp_path / "products" / "velas-aromaticas.json").read_text(encoding="utf-8"))
+    assert report["businesses"] is None
 
 
 def test_competencia_por_100k(tmp_path: Path, fake_sources):

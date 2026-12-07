@@ -68,17 +68,73 @@ export async function mercadoLibre(term: string, env: Secrets) {
   }
 }
 
-export async function denue(term: string, env: Secrets): Promise<Record<string, number>> {
+type DenueRow = Record<string, string | undefined>
+export interface Business { name: string; activity: string; size: string; address: string; city: string; state: string; lat: number; lon: number; web: string }
+export interface Businesses { total: number; list: Business[]; bySize: Record<string, number>; byActivity: { name: string; count: number }[] }
+
+const LIST_MAX = 400
+const TOP_ACTIVITIES = 8
+const clean = (v: string | undefined) => (v ?? '').trim()
+
+function coord(raw: string | undefined): number | null {
+  const v = Number(clean(raw))
+  return clean(raw) && Number.isFinite(v) && v !== 0 ? v : null
+}
+
+/** Port de business() en pipeline/src/radar/sources/denue.py; null si no trae coordenadas. */
+export function business(row: DenueRow, state: string): Business | null {
+  const lat = coord(row.Latitud)
+  const lon = coord(row.Longitud)
+  if (lat === null || lon === null) return null
+  const street = [row.Tipo_vialidad, row.Calle, row.Num_Exterior].map(clean).filter(Boolean).join(' ')
+  const address = [street, clean(row.Colonia), clean(row.CP) ? `CP ${clean(row.CP)}` : ''].filter(Boolean).join(', ')
+  const place = clean(row.Ubicacion).split(',').map((p) => p.trim())
+  return {
+    name: clean(row.Nombre), activity: clean(row.Clase_actividad), size: clean(row.Estrato), address,
+    city: place.length > 1 ? place[1] : place[0], state, lat, lon, web: clean(row.Sitio_internet),
+  }
+}
+
+/** Toma negocios por turnos entre estados para que el mapa no se llene de uno solo. */
+export function sample(byState: Business[][], n: number): Business[] {
+  const out: Business[] = []
+  for (let i = 0; out.length < n && byState.some((l) => i < l.length); i++) {
+    for (const l of byState) if (i < l.length && out.length < n) out.push(l[i])
+  }
+  return out
+}
+
+const tally = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) ?? 0) + 1)
+
+export async function denue(term: string, env: Secrets): Promise<{ byState: Record<string, number>; businesses: Businesses }> {
   if (!env.DENUE_TOKEN) throw new Error('sin token')
   const results = await Promise.allSettled(
-    STATES.map((s) => json<unknown[]>(`${DENUE}/${encodeURIComponent(term).replace(/\./g, '%2E')}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
+    STATES.map((s) => json<DenueRow[]>(`${DENUE}/${encodeURIComponent(term).replace(/\./g, '%2E')}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
   )
   const byState: Record<string, number> = {}
+  const listed: Business[][] = []
+  const sizes = new Map<string, number>()
+  const activities = new Map<string, number>()
   results.forEach((r, i) => {
-    if (r.status === 'fulfilled') byState[STATES[i].code] = Array.isArray(r.value) ? r.value.length : 0
+    if (r.status !== 'fulfilled') return
+    const rows = Array.isArray(r.value) ? r.value : []
+    byState[STATES[i].code] = rows.length
+    listed.push(rows.map((row) => business(row, STATES[i].code)).filter((b): b is Business => b !== null))
+    for (const row of rows) {
+      tally(sizes, clean(row.Estrato) || 'Sin dato')
+      tally(activities, clean(row.Clase_actividad) || 'Sin dato')
+    }
   })
   if (!Object.keys(byState).length) throw new Error('ningún estado respondió')
-  return byState
+  return {
+    byState,
+    businesses: {
+      total: Object.values(byState).reduce((a, b) => a + b, 0),
+      list: sample(listed, LIST_MAX),
+      bySize: Object.fromEntries(sizes),
+      byActivity: [...activities].sort((a, b) => b[1] - a[1]).slice(0, TOP_ACTIVITIES).map(([name, count]) => ({ name, count })),
+    },
+  }
 }
 
 export async function youtube(term: string, env: Secrets) {

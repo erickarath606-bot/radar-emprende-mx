@@ -72,7 +72,7 @@ async function build(term: string, env: Env) {
   if (ml.status === 'rejected') missing.push('Mercado Libre')
   if (dn.status === 'rejected') missing.push('INEGI DENUE')
   if (yt.status === 'rejected') missing.push('YouTube')
-  const counts = dn.status === 'fulfilled' ? dn.value : null
+  const counts = dn.status === 'fulfilled' ? dn.value.byState : null
   const per100k = counts ? density(counts, POPULATION) : null
   // Sin DENUE, la competencia en línea sustituye (igual que pipeline/src/radar/build.py).
   const sellers = ml.status === 'fulfilled' ? ml.value?.sellersByState : undefined
@@ -102,6 +102,7 @@ async function build(term: string, env: Env) {
     social: yt.status === 'fulfilled' ? yt.value : null,
     opportunity: opportunity(null, POPULATION, SPEND, INTERNET, per100k ?? onlineCompetition),
     points: null,
+    businesses: dn.status === 'fulfilled' ? dn.value.businesses : null,
     sources,
     missing,
   }
