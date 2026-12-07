@@ -11,7 +11,7 @@ function num(raw: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
-type Props = { suggestedPrice: number | null; typicalLow?: number | null; typicalHigh?: number | null }
+type Props = { suggestedPrice: number | null; priceSource?: string; typicalLow?: number | null; typicalHigh?: number | null }
 
 const POSITION = {
   debajo: 'Tu precio está por debajo del rango típico: vendes más barato que la mayoría.',
@@ -19,7 +19,7 @@ const POSITION = {
   arriba: 'Tu precio está por encima del rango típico: necesitarás algo que lo justifique (calidad, marca, entrega).',
 } as const
 
-export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = null }: Props) {
+export function Calculator({ suggestedPrice, priceSource = 'Precargado con el precio típico en Mercado Libre.', typicalLow = null, typicalHigh = null }: Props) {
   const id = useId()
   const [cost, setCost] = useState('')
   const [price, setPrice] = useState(suggestedPrice ? String(suggestedPrice) : '')
@@ -56,7 +56,7 @@ export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = nu
       <p className="sub">Cuántas piezas al mes necesitas vender para cubrir tus gastos fijos, ya descontando comisión y envío.</p>
       <div className="calc">
         {field('cost', 'Costo por pieza (MXN)', cost, setCost)}
-        {field('price', 'Precio de venta (MXN)', price, setPrice, suggestedPrice ? 'Precargado con el precio típico en Mercado Libre.' : undefined)}
+        {field('price', 'Precio de venta (MXN)', price, setPrice, suggestedPrice ? priceSource : undefined)}
         {field('fixed', 'Gastos fijos al mes (MXN)', fixed, setFixed)}
         {field('commission', 'Comisión de la tienda (%)', commission, setCommission, 'Mercado Libre clásica cobra de 10 % a 17 % según la categoría. Pon 0 si vendes en mano.')}
         {field('shipping', 'Envío que pagas por pieza (MXN)', shipping, setShipping, 'Opcional. Déjalo vacío si el comprador paga el envío.')}

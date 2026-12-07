@@ -11,6 +11,8 @@ import { SalesFilter } from '../SalesFilter'
 import { TileMap } from '../TileMap'
 import { TrendChart } from '../TrendChart'
 import { Calculator } from './Calculator'
+import { loadProfeco } from '../../data/load'
+import { useLoad } from '../../data/useLoad'
 
 type P = { report: ProductReport }
 
@@ -212,7 +214,11 @@ export function SocialTab({ report }: P) {
 
 export function OpportunityTab({ report }: P) {
   const m = report.marketplace
-  const price = m ? Math.round((m.priceP25 + m.priceP75) / 2) : null
+  const profeco = useLoad(() => loadProfeco(report.name), `profeco:${report.name}`)
+  // Sin Mercado Libre, el precio típico de la presentación más medida por Profeco.
+  const shelf = profeco.status === 'ready' ? profeco.data.products[0]?.items[0]?.median : undefined
+  const price = m ? Math.round((m.priceP25 + m.priceP75) / 2) : shelf ? Math.round(shelf) : null
+  const priceSource = m ? 'Precargado con el precio típico en Mercado Libre.' : 'Precargado con el precio típico en tiendas según Profeco.'
   return (
     <div className="grid-2">
       <section className="panel">
@@ -220,7 +226,7 @@ export function OpportunityTab({ report }: P) {
         <p className="sub">Cómo se calcula: página «Cómo leemos los datos».</p>
         {report.opportunity.length ? <OpportunityList items={report.opportunity} limit={32} /> : <p className="sub">Se calcula cuando haya interés de búsqueda.</p>}
       </section>
-      <Calculator suggestedPrice={price} typicalLow={m?.priceP25 ?? null} typicalHigh={m?.priceP75 ?? null} />
+      <Calculator key={price ?? 'sin-precio'} suggestedPrice={price} priceSource={priceSource} typicalLow={m?.priceP25 ?? null} typicalHigh={m?.priceP75 ?? null} />
     </div>
   )
 }

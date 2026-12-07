@@ -30,6 +30,13 @@ jobs:
         with:
           working-directory: pipeline
 
+      - name: Precios de Profeco (solo descarga cuando Profeco publica un archivo nuevo, una vez al mes)
+        working-directory: pipeline
+        continue-on-error: true # si Profeco falla, el resto de los datos se actualiza igual
+        run: |
+          sudo apt-get install -y -qq libarchive-tools
+          uv run python -m radar.profeco
+
       - name: Generar datos (primero la cola de búsquedas libres, luego 60 del catálogo)
         working-directory: pipeline
         env:

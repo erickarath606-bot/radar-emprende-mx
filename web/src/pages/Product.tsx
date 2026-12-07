@@ -4,6 +4,7 @@ import { SourceNote } from '../components/SourceNote'
 import { Tabs } from '../components/Tabs'
 import { BusinessTab } from '../components/product/BusinessTab'
 import { SupplierTab } from '../components/product/SupplierTab'
+import { PriceTab } from '../components/product/PriceTab'
 import { CompetitionTab, MapTab, OnlineTab, OpportunityTab, SocialTab, SummaryTab } from '../components/product/panels'
 import { fetchLive, type LiveResult } from '../data/live'
 import { loadCatalog, loadProduct } from '../data/load'
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'mapa', label: 'Mapa', Panel: MapTab },
   { id: 'negocios', label: 'Negocios', Panel: BusinessTab },
   { id: 'proveedores', label: 'Proveedores', Panel: SupplierTab },
+  { id: 'precios', label: 'Precios', Panel: PriceTab },
   { id: 'en-linea', label: 'En línea', Panel: OnlineTab },
   { id: 'competencia', label: 'Competencia', Panel: CompetitionTab },
   { id: 'redes', label: 'Redes', Panel: SocialTab },

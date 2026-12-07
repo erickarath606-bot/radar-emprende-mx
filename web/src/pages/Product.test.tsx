@@ -31,14 +31,23 @@ const full: ProductReport = {
 }
 
 let reports: Record<string, ProductReport | null> = {}
+let qqp: Record<string, unknown> = {}
+const qqpIndex = { month: '2026-10', source: 'x', products: [{ p: 'Velas', s: 'velas', c: 'Artículos para el Hogar' }, { p: 'Piña', s: 'pina', c: 'Frutas Frescas' }] }
+const qqpVelas = {
+  producto: 'Velas', categoria: 'Artículos para el Hogar', month: '2026-10',
+  items: [{ presentacion: 'Vaso 200 g. Aroma', marca: 'Luz', n: 40, min: 50, median: 65, max: 90, abasto: 45, cheapest: [{ chain: 'Soriana', median: 55 }] }],
+}
 
 beforeEach(() => {
   reports = { 'velas-aromaticas': full }
+  qqp = { 'index.json': qqpIndex, 'velas.json': qqpVelas }
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     let body: unknown = null
     if (url.endsWith('catalog.json')) body = catalog
     const m = url.match(/products\/([a-z0-9-]+)\.json$/)
     if (m) body = reports[m[1]] ?? null
+    const q2 = url.match(/qqp\/([a-z0-9-]+\.json)$/)
+    if (q2) body = qqp[q2[1]] ?? null
     if (url.startsWith('https://live.test/api/live')) {
       const q = new URL(url).searchParams.get('q')
       if (q === 'muchas') return { ok: false, status: 429, json: async () => ({ error: 'Hiciste muchas búsquedas nuevas.' }) } as Response
@@ -121,7 +130,7 @@ test('ningún monto aparece sin MXN en ninguna pestaña', async () => {
   at('/p/velas-aromaticas')
   await screen.findByRole('tab', { name: 'Resumen' })
   const money = /\$[\d.,]+(?: mil| M)?(?: – \$[\d.,]+(?: mil| M)?)? MXN/g
-  for (const name of ['Resumen', 'Mapa', 'Proveedores', 'En línea', 'Competencia', 'Redes', 'Oportunidad']) {
+  for (const name of ['Resumen', 'Mapa', 'Proveedores', 'Precios', 'En línea', 'Competencia', 'Redes', 'Oportunidad']) {
     await user.click(screen.getByRole('tab', { name }))
     const text = (document.body.textContent ?? '').replace(money, '')
     expect(text, `pestaña ${name}`).not.toContain('$')
@@ -288,4 +297,28 @@ test('sin DENUE la pestaña Proveedores sigue dando dónde buscarlos', async () 
   at('/p/velas-aromaticas?tab=proveedores')
   expect(await screen.findByRole('list', { name: 'Buscar más proveedores' })).toBeInTheDocument()
   expect(screen.getByText(/proveedores registrados salen del DENUE/)).toBeInTheDocument()
+})
+
+test('Precios muestra lo que cobran las tiendas según Profeco', async () => {
+  at('/p/velas-aromaticas?tab=precios')
+  const table = await screen.findByRole('region', { name: 'Precios de Velas' })
+  const row = within(table).getAllByRole('row')[1]
+  expect(row).toHaveTextContent('Vaso 200 g. Aroma')
+  expect(row).toHaveTextContent('$65 MXN')
+  expect(row).toHaveTextContent('$45 MXN')
+  expect(row).toHaveTextContent('Soriana')
+  expect(screen.getByText(/octubre de 2026/)).toBeInTheDocument()
+})
+
+test('Precios dice claro cuando Profeco no mide el producto', async () => {
+  reports['velas-aromaticas'] = { ...full, name: 'Piñatas' }
+  at('/p/velas-aromaticas?tab=precios')
+  expect(await screen.findByText(/Profeco no mide «Piñatas»/)).toBeInTheDocument()
+})
+
+test('sin Mercado Libre la calculadora toma el precio típico de Profeco', async () => {
+  reports['velas-aromaticas'] = { ...full, marketplace: null }
+  at('/p/velas-aromaticas?tab=oportunidad')
+  expect(await screen.findByDisplayValue('65')).toHaveAccessibleName('Precio de venta (MXN)')
+  expect(screen.getByText(/precio típico en tiendas según Profeco/)).toBeInTheDocument()
 })
