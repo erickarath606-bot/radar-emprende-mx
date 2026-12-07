@@ -71,7 +71,8 @@ def fetch(term: str) -> dict | None:
             try:
                 r = client.get(url)
                 r.raise_for_status()
-                rows = r.json() or []
+                # INEGI contesta «No hay resultados.» (texto) cuando el estado no tiene negocios: es 0.
+                rows = [] if r.text.lstrip().startswith("No hay resultados") else (r.json() or [])
             except (httpx.HTTPError, ValueError) as exc:
                 log.warning("DENUE falló en %s: %s", s.code, type(exc).__name__)
                 continue

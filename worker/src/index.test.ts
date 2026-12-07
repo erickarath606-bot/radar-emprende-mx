@@ -45,7 +45,8 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       Ubicacion: 'Pachuca de Soto, Pachuca de Soto, HIDALGO', Sitio_internet: '', Latitud: '20.1', Longitud: '-98.7',
     }])
   }
-  if (url.includes('inegi.org.mx')) return Response.json([])
+  // Así contesta INEGI cuando un estado no tiene negocios: texto, no una lista vacía.
+  if (url.includes('inegi.org.mx')) return new Response('No hay resultados. ')
   if (url.includes('youtube/v3/search')) return Response.json({ pageInfo: { totalResults: 40 }, items: [{ id: { videoId: 'a' } }] })
   if (url.includes('youtube/v3/videos')) return Response.json({ items: [{ statistics: { viewCount: '1200' } }] })
   return new Response('no', { status: 404 })
@@ -160,6 +161,12 @@ test('sin DENUE ni Mercado Libre (ni interés) no se inventa un índice', async 
   mlStatus = 500
   const body = (await (await call('velas')).json()) as { opportunity: unknown[] }
   expect(body.opportunity).toEqual([])
+})
+
+test('estado sin resultados en DENUE cuenta como cero, no como falla', async () => {
+  const body = (await (await call('velas')).json()) as { missing: string[]; competition: { byState: Record<string, { count: number | null }> } }
+  expect(body.missing).not.toContain('INEGI DENUE')
+  expect(body.competition.byState.COL.count).toBe(0)
 })
 
 test('estado donde DENUE falló queda sin dato, no en cero', async () => {

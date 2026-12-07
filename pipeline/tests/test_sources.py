@@ -77,7 +77,8 @@ def test_denue_cuenta_por_estado_y_localidad(monkeypatch):
     ]
 
     def responder(request):
-        return httpx.Response(200, json=hgo if "/13/" in request.url.path else [])
+        # INEGI contesta con texto cuando un estado no tiene negocios.
+        return httpx.Response(200, json=hgo) if "/13/" in request.url.path else httpx.Response(200, text="No hay resultados. ")
 
     respx.get(url__startswith=denue.BASE).mock(side_effect=responder)
     r = denue.fetch("velas aromáticas")

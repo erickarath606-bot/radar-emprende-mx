@@ -72,6 +72,9 @@ async function build(term: string, env: Env) {
   if (ml.status === 'rejected') missing.push('Mercado Libre')
   if (dn.status === 'rejected') missing.push('INEGI DENUE')
   if (yt.status === 'rejected') missing.push('YouTube')
+  for (const [name, r] of [['Mercado Libre', ml], ['INEGI DENUE', dn], ['YouTube', yt]] as const) {
+    if (r.status === 'rejected') console.error(`fuente caída: ${name}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`)
+  }
   const counts = dn.status === 'fulfilled' ? dn.value.byState : null
   const per100k = counts ? density(counts, POPULATION) : null
   // Sin DENUE, la competencia en línea sustituye (igual que pipeline/src/radar/build.py).

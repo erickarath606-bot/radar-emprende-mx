@@ -104,12 +104,21 @@ export function sample(byState: Business[][], n: number): Business[] {
   return out
 }
 
+/** INEGI contesta con texto «No hay resultados.» cuando un estado no tiene negocios; eso es 0, no una falla. */
+async function denueRows(url: string): Promise<DenueRow[]> {
+  const r = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  const text = await r.text()
+  if (/^\s*No hay resultados/i.test(text)) return []
+  return JSON.parse(text) as DenueRow[]
+}
+
 const tally = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) ?? 0) + 1)
 
 export async function denue(term: string, env: Secrets): Promise<{ byState: Record<string, number>; businesses: Businesses }> {
   if (!env.DENUE_TOKEN) throw new Error('sin token')
   const results = await Promise.allSettled(
-    STATES.map((s) => json<DenueRow[]>(`${DENUE}/${encodeURIComponent(term).replace(/\./g, '%2E')}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
+    STATES.map((s) => denueRows(`${DENUE}/${encodeURIComponent(term).replace(/\./g, '%2E')}/${s.inegi}/1/${DENUE_MAX}/${env.DENUE_TOKEN}`)),
   )
   const byState: Record<string, number> = {}
   const listed: Business[][] = []
@@ -125,7 +134,11 @@ export async function denue(term: string, env: Secrets): Promise<{ byState: Reco
       tally(activities, clean(row.Clase_actividad) || 'Sin dato')
     }
   })
-  if (!Object.keys(byState).length) throw new Error('ningún estado respondió')
+  if (!Object.keys(byState).length) {
+    // El motivo (código HTTP o respuesta que no es JSON) va al log; la URL no, porque lleva el token.
+    const first = results.find((r): r is PromiseRejectedResult => r.status === 'rejected')
+    throw new Error(`ningún estado respondió: ${first?.reason instanceof Error ? first.reason.message : 'sin detalle'}`)
+  }
   return {
     byState,
     businesses: {
