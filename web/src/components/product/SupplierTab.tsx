@@ -17,13 +17,13 @@ function SupplierRow({ b }: { b: Business }) {
   return (
     <tr>
       <td><b>{b.name || 'Sin nombre'}</b><br /><small className="muted">{b.activity}</small></td>
-      <td>{b.city}, {stateName(b.state)}<br /><small className="muted">{b.address}</small></td>
       <td className="links-cell">
         {tel && <a href={tel}>Llamar {tel.slice(4)}</a>}
         {mail && <a href={mail}>Correo {mail.slice(7)}</a>}
         {web && <a href={web} target="_blank" rel="noopener noreferrer nofollow">Sitio web</a>}
         <a href={mapsUrl(b)} target="_blank" rel="noopener noreferrer">Google Maps</a>
       </td>
+      <td>{b.city}, {stateName(b.state)}<br /><small className="muted">{b.address}</small></td>
     </tr>
   )
 }
@@ -88,7 +88,7 @@ export function SupplierTab({ report }: { report: ProductReport }) {
         {list.length > 0 && (
           <div className="table-scroll" role="region" aria-label="Lista de proveedores" tabIndex={0}>
             <table className="table biz-table">
-              <thead><tr><th scope="col">Proveedor</th><th scope="col">Dónde</th><th scope="col">Contacto</th></tr></thead>
+              <thead><tr><th scope="col">Proveedor</th><th scope="col">Contacto</th><th scope="col">Dónde</th></tr></thead>
               <tbody>
                 {list.map((x, i) => <SupplierRow key={`${x.name}-${x.lat}-${x.lon}-${i}`} b={x} />)}
               </tbody>
