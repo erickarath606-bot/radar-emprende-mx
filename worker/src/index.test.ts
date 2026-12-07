@@ -53,6 +53,7 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
         { title: 'Vela de soya 200 g', extracted_price: 150, source: 'Liverpool', link: 'https://www.liverpool.com.mx/vela' },
         { title: 'Vela aromática', extracted_price: 100, source: 'Amazon.com.mx', product_link: 'https://www.google.com/shopping/product/1' },
         { title: 'Vela rara', extracted_price: 300, source: 'Tienda X', link: 'javascript:alert(1)' },
+        { title: 'Vela de soya 200 g', extracted_price: 150, source: 'Liverpool', link: 'https://www.liverpool.com.mx/vela?dup' }, // Google repite ofertas
         { title: 'Sin precio', source: 'Otra' },
       ],
     })

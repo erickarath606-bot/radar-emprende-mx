@@ -83,12 +83,14 @@ function ShopList({ s }: { s: Shopping }) {
       </dl>
       <div className="table-scroll" role="region" aria-label="Precios en tiendas en línea" tabIndex={0}>
         <table className="table">
-          <thead><tr><th scope="col">Producto</th><th scope="col">Tienda</th><th scope="col" className="num">Precio</th></tr></thead>
+          <thead><tr><th scope="col">Producto y tienda</th><th scope="col" className="num">Precio</th></tr></thead>
           <tbody>
             {s.items.map((it, i) => (
               <tr key={`${it.store}-${it.price}-${i}`}>
-                <td>{it.title}</td>
-                <td>{it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer nofollow">{it.store || 'Ver tienda'}</a> : it.store}</td>
+                <td>
+                  {it.title}<br />
+                  <small>{it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer nofollow">{it.store || 'Ver tienda'}</a> : it.store}</small>
+                </td>
                 <td className="num">{formatMXN(it.price)}</td>
               </tr>
             ))}

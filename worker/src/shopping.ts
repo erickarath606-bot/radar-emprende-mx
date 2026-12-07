@@ -30,6 +30,7 @@ export async function googleShopping(term: string, key: string): Promise<Shoppin
   const items = (body.shopping_results ?? [])
     .filter((i) => typeof i.extracted_price === 'number' && i.extracted_price > 0)
     .map((i) => ({ title: (i.title ?? '').trim(), price: i.extracted_price as number, store: (i.source ?? '').trim(), link: safeLink(i.link ?? i.product_link) }))
+    .filter((i, n, all) => all.findIndex((j) => j.title === i.title && j.store === i.store && j.price === i.price) === n) // Google repite la misma oferta
     .sort((a, b) => a.price - b.price)
     .slice(0, MAX_ITEMS)
   if (!items.length) return null
