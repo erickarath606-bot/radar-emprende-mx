@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { Business } from '../data/types'
-import { calcMargin } from './calc'
+import { calcMargin, mlFixedFee } from './calc'
 import { filterBusinesses, mailUrl, mapsUrl, safeWeb, shares, sizeGroups, stateShares, telUrl } from './businesses'
 
 const biz = (over: Partial<Business>): Business => ({
@@ -86,5 +86,24 @@ describe('contacto de proveedores', () => {
   test('safeWeb solo enlaza http(s)', () => {
     expect(safeWeb('www.cerera.mx')).toBe('https://www.cerera.mx/')
     expect(safeWeb('javascript:alert(1)')).toBeNull()
+  })
+})
+
+describe('comisiones de la tienda y envío', () => {
+  test('costo fijo de Mercado Libre por tramo de precio', () => {
+    expect([mlFixedFee(98), mlFixedFee(99), mlFixedFee(148), mlFixedFee(149), mlFixedFee(298.5), mlFixedFee(299)]).toEqual([25, 30, 30, 37, 37, 0])
+  })
+
+  test('la comisión, el costo fijo (con IVA) y el envío se restan de la ganancia por pieza', () => {
+    // comisión 15 % de 200 = 30; con IVA 34.80; envío 20 → 200 - 50 - 34.80 - 20 = 95.20
+    expect(calcMargin({ cost: 50, price: 200, fixedMonthly: 952, commissionPct: 15, shipping: 20 })).toMatchObject({
+      storeFee: 34.8, margin: 95.2, breakEvenUnits: 10,
+    })
+    // 15 % de 100 = 15 más 30 de costo fijo = 45; con IVA 52.20
+    expect(calcMargin({ cost: 10, price: 100, fixedMonthly: 0, commissionPct: 15, fixedFee: 30 }).storeFee).toBe(52.2)
+  })
+
+  test('sin comisión ni envío queda igual que antes', () => {
+    expect(calcMargin({ cost: 50, price: 150, fixedMonthly: 2000 })).toMatchObject({ storeFee: 0, margin: 100 })
   })
 })

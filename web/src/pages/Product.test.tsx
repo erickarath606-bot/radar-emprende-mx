@@ -138,7 +138,15 @@ test('calculadora precarga el precio de Mercado Libre y calcula el punto de equi
   await user.type(cost, '50')
   await user.clear(price)
   await user.type(price, '129')
+  // Por omisión resta 15 % de comisión y $30 de costo fijo, ambos con IVA: 129 - 50 - 57.25 = 21.75 por pieza
+  expect(screen.getByText('92 piezas')).toBeInTheDocument()
+  expect(screen.getByText(/Mercado Libre se queda con \$57 MXN/)).toBeInTheDocument()
+  await user.clear(screen.getByLabelText('Comisión de la tienda (%)'))
+  await user.type(screen.getByLabelText('Comisión de la tienda (%)'), '0')
+  await user.click(screen.getByLabelText(/Sumar el costo fijo de Mercado Libre/))
   expect(screen.getByText('26 piezas')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Envío que pagas por pieza (MXN)'), '9')
+  expect(screen.getByText('29 piezas')).toBeInTheDocument()
 })
 
 test('Redes arma enlaces de búsqueda con el término', async () => {

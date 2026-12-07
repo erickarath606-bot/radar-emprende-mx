@@ -256,6 +256,8 @@ svg.trend { width: 100%; height: auto; display: block }
 .links-cell a { display: block }
 .seller-mix dd { font-variant-numeric: tabular-nums }
 .calc-note { grid-column: 1 / -1; margin: 4px 0 0 }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: .9rem }
+.check input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--accent, currentColor) }
 .point-card .chip { margin-top: 8px; display: inline-block }
 @media (max-width: 640px) {
   .share-list li { grid-template-columns: minmax(0, 1fr) auto; }

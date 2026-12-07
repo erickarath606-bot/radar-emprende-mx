@@ -1,8 +1,10 @@
 import { useId, useState } from 'react'
-import { calcMargin } from '../../lib/calc'
+import { calcMargin, mlFixedFee } from '../../lib/calc'
 import { formatInt, formatMXN } from '../../lib/money'
 
 const DEFAULT_FIXED = 2000
+// Punto medio de la publicación clásica (10 % a 17 % según la categoría); cada quien la ajusta a la suya.
+const DEFAULT_COMMISSION = 15
 
 function num(raw: string): number {
   const n = Number(raw.replace(/[^\d.]/g, ''))
@@ -23,7 +25,13 @@ export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = nu
   const [price, setPrice] = useState(suggestedPrice ? String(suggestedPrice) : '')
   const [fixed, setFixed] = useState(String(DEFAULT_FIXED))
   const [units, setUnits] = useState('')
-  const r = calcMargin({ cost: num(cost), price: num(price), fixedMonthly: num(fixed), expectedUnits: num(units), typicalLow, typicalHigh })
+  const [commission, setCommission] = useState(String(DEFAULT_COMMISSION))
+  const [mlFee, setMlFee] = useState(true)
+  const [shipping, setShipping] = useState('')
+  const r = calcMargin({
+    cost: num(cost), price: num(price), fixedMonthly: num(fixed), expectedUnits: num(units), typicalLow, typicalHigh,
+    commissionPct: num(commission), fixedFee: mlFee ? mlFixedFee(num(price)) : 0, shipping: num(shipping),
+  })
   const ready = cost !== '' && price !== ''
 
   const field = (key: string, label: string, value: string, set: (v: string) => void, hint?: string) => (
@@ -45,13 +53,19 @@ export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = nu
   return (
     <section className="panel" aria-labelledby={`${id}-t`}>
       <h3 id={`${id}-t`}>Calculadora de arranque</h3>
-      <p className="sub">Cuántas piezas al mes necesitas vender para cubrir tus gastos fijos.</p>
+      <p className="sub">Cuántas piezas al mes necesitas vender para cubrir tus gastos fijos, ya descontando comisión y envío.</p>
       <div className="calc">
         {field('cost', 'Costo por pieza (MXN)', cost, setCost)}
         {field('price', 'Precio de venta (MXN)', price, setPrice, suggestedPrice ? 'Precargado con el precio típico en Mercado Libre.' : undefined)}
         {field('fixed', 'Gastos fijos al mes (MXN)', fixed, setFixed)}
+        {field('commission', 'Comisión de la tienda (%)', commission, setCommission, 'Mercado Libre clásica cobra de 10 % a 17 % según la categoría. Pon 0 si vendes en mano.')}
+        {field('shipping', 'Envío que pagas por pieza (MXN)', shipping, setShipping, 'Opcional. Déjalo vacío si el comprador paga el envío.')}
         {field('units', 'Piezas que esperas vender al mes', units, setUnits, 'Opcional: para ver ingreso y ganancia del mes.')}
       </div>
+      <label className="check">
+        <input type="checkbox" checked={mlFee} onChange={(e) => setMlFee(e.target.checked)} />
+        Sumar el costo fijo de Mercado Libre (de $25 MXN a $37 MXN por venta en productos de menos de $299 MXN)
+      </label>
       {ready ? (
         <div className="calc-out" aria-live="polite">
           <div className="kpi"><b>{formatMXN(r.margin)}</b><span>ganancia por pieza</span></div>
@@ -65,6 +79,12 @@ export function Calculator({ suggestedPrice, typicalLow = null, typicalHigh = nu
           )}
           {r.monthlyProfit !== null && (
             <div className="kpi"><b>{formatMXN(r.monthlyProfit)}</b><span>{r.monthlyProfit < 0 ? 'pérdida al mes' : 'ganancia al mes, ya con gastos fijos'}</span></div>
+          )}
+          {r.storeFee > 0 && (
+            <p className="sub calc-note">
+              De cada venta, {mlFee ? 'Mercado Libre' : 'la tienda'} se queda con {formatMXN(r.storeFee)} (comisión y costo fijo, ya con IVA).
+              {num(shipping) > 0 && ` El envío te cuesta ${formatMXN(num(shipping))} más por pieza.`}
+            </p>
           )}
           {r.pricePosition && typicalLow !== null && typicalHigh !== null && (
             <p className="sub calc-note">
