@@ -13,7 +13,7 @@ function ShareList({ items, label, name = (s) => s }: { items: Share[]; label: s
         <li key={s.label}>
           <span className="share-name">{name(s.label)}</span>
           <span className="share-bar" aria-hidden="true"><i style={{ width: `${s.pct}%` }} /></span>
-          <span className="share-num">{s.pct} % <small>({formatInt(s.count)})</small></span>
+          <span className="share-num">{s.count > 0 && s.pct === 0 ? 'menos de 0.1' : s.pct} % <small>({formatInt(s.count)})</small></span>
         </li>
       ))}
     </ul>
@@ -77,8 +77,9 @@ export function BusinessTab({ report }: { report: ProductReport }) {
           <dt>Negocios con local registrados (DENUE)</dt><dd>{formatInt(b.total)}</dd>
           <dt>Publicaciones en Mercado Libre</dt><dd>{m ? formatInt(m.listings) : 'Sin dato'}</dd>
           <dt>Videos en YouTube México</dt><dd>{report.social ? formatInt(report.social.videos) : 'Sin dato'}</dd>
-          <dt>Tiendas en Instagram y TikTok</dt><dd>Sin datos públicos; búscalas en la pestaña Redes</dd>
+          <dt>Tiendas en Instagram y TikTok</dt><dd>Sin datos públicos</dd>
         </dl>
+        <p className="sub">Instagram y TikTok no publican cuántas tiendas hay; en la pestaña Redes puedes buscarlas.</p>
       </section>
 
       <div className="grid-2">

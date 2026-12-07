@@ -10,7 +10,7 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const FIG = path.join(ROOT, 'documento', 'figuras')
-const OUT = path.join(ROOT, 'documento', 'Informe_tecnico_Radar_Emprende_MX.docx')
+const OUT = path.join(ROOT, 'documento', 'Informe_tecnico_Radar_Emprende_MX_v2.docx')
 const SITE = process.argv[2] || ''
 
 const FONT = 'Arial'
@@ -208,6 +208,7 @@ const cuerpo = [
     ['Títulos', 'Bricolage Grotesque 800', 'Carácter propio y buena lectura en tamaños grandes'],
     ['Texto', 'Atkinson Hyperlegible 400/700', 'Diseñada para baja visión (Braille Institute of America, 2019)'],
     ['Mapa', 'Cuadros por estado (10 × 5) con 5 tonos del color principal', 'Cada estado pesa lo mismo visualmente, sin que Chihuahua domine por tamaño'],
+    ['Mapa de negocios', 'Calles de OpenFreeMap con un punto oscuro por negocio del DENUE', 'Ubicación real sin pagar ni pedir llave; en modo oscuro cambia de estilo'],
     ['Formas', 'Radios de 6, 12 y 22 px según jerarquía', 'Distinguir chip, tarjeta y contenedor'],
     ['Movimiento', 'Solo en respuesta a acciones; se apaga con «reducir movimiento»', 'Accesibilidad y rendimiento'],
   ], [1800, 3600, 3960], 'Las fuentes se sirven desde el propio sitio para no hacer peticiones a servidores de terceros.'),
@@ -229,8 +230,9 @@ const cuerpo = [
   p('La Figura 7 muestra cómo se reparte el catálogo inicial entre categorías. Alimentos concentra 61 productos porque es el giro más común de los negocios pequeños.'),
   ...figure('fig_catalogo.png', 'Productos del catálogo por categoría', 'Elaboración propia con matplotlib a partir de pipeline/catalogo.csv (336 productos).', 520, 520),
   h2('5.3 Sitio web'),
-  p('El sitio es una aplicación de React 19 construida con Vite y TypeScript. Tiene cinco páginas: Inicio, Explorar, Comparar, Cómo leemos los datos y la ficha de producto con seis pestañas (Resumen, Mapa, En línea, Competencia, Redes y Oportunidad). El mapa de puntos usa MapLibre GL JS y se descarga solo cuando la persona abre esa pestaña, para que la primera carga sea ligera. Todas las cantidades de dinero pasan por una sola función de formato que escribe pesos con la convención mexicana y el sufijo MXN; una prueba recorre todas las pestañas y falla si aparece un signo de pesos sin «MXN».'),
-  p('El buscador ignora acentos y mayúsculas y, cuando no encuentra el producto, propone la palabra más parecida («¿Quisiste decir salsa macha?»). La ficha incluye una calculadora de punto de equilibrio que toma como precio inicial el punto medio de los precios de Mercado Libre, favoritos guardados en el navegador, descarga en CSV y comparación de hasta tres productos.'),
+  p('El sitio es una aplicación de React 19 construida con Vite y TypeScript. Tiene cinco páginas: Inicio, Explorar, Comparar, Cómo leemos los datos y la ficha de producto con siete pestañas (Resumen, Mapa, Negocios, En línea, Competencia, Redes y Oportunidad). El mapa de puntos usa MapLibre GL JS con las calles de OpenFreeMap y se descarga solo cuando la persona abre esa pestaña, para que la primera carga sea ligera. Todas las cantidades de dinero pasan por una sola función de formato que escribe pesos con la convención mexicana y el sufijo MXN; una prueba recorre todas las pestañas y falla si aparece un signo de pesos sin «MXN».'),
+  p('El buscador ignora acentos y mayúsculas y, cuando no encuentra el producto, propone la palabra más parecida («¿Quisiste decir salsa macha?»). La ficha incluye una calculadora que toma como precio inicial el punto medio de los precios de Mercado Libre y, además del punto de equilibrio, estima el ingreso y la ganancia del mes según las piezas que la persona espera vender y le dice si su precio queda abajo, dentro o arriba del rango típico. También hay favoritos guardados en el navegador, descarga en CSV y comparación de hasta tres productos.'),
+  p('La pestaña Negocios responde a quién vende ya el producto. Junta los negocios con local del DENUE, las publicaciones de Mercado Libre y los videos de YouTube, y muestra qué porcentaje de los negocios es micro, pequeño, mediano o grande, a qué actividad se dedican y en qué estados se concentran. Debajo viene una lista con nombre, tamaño, dirección y enlaces a Google Maps y al sitio web de cada negocio, que se puede filtrar por nombre, ciudad o estado. La lista es una muestra de hasta 400 negocios repartida entre estados; los porcentajes, en cambio, usan todos los que devolvió el DENUE. Instagram y TikTok no publican cuántas tiendas existen, y la página lo dice en lugar de inventar una cifra.'),
   h2('5.4 Búsqueda en vivo'),
   p('Cuando alguien busca algo fuera del catálogo, el sitio llama a un Worker de Cloudflare que consulta en ese momento Mercado Libre, el DENUE y YouTube, calcula un índice provisional y anota el término en una cola. Esa misma noche el término entra al proceso completo y al día siguiente ya tiene mapa e interés de Google. El Worker guarda cada resultado 24 horas para no repetir consultas, o una hora si alguna fuente falló.'),
   h2('5.5 Seguridad'),
@@ -240,10 +242,10 @@ const cuerpo = [
   h2('6.1 Pruebas automatizadas'),
   p('Todo el código se escribió con desarrollo guiado por pruebas (Beck, 2003): primero la prueba, luego el código. La Tabla 6 muestra el resultado final.'),
   ...table('Pruebas automatizadas al cierre del proyecto', ['Parte', 'Herramienta', 'Pruebas', 'Resultado'], [
-    ['Sitio web', 'Vitest + Testing Library', '70', 'Todas pasan'],
-    ['Datos nocturnos', 'pytest', '59', 'Todas pasan'],
-    ['Búsqueda en vivo', 'Vitest', '25', 'Todas pasan'],
-    ['Total', '', '154', 'Todas pasan'],
+    ['Sitio web', 'Vitest + Testing Library', '81', 'Todas pasan'],
+    ['Datos nocturnos', 'pytest', '63', 'Todas pasan'],
+    ['Búsqueda en vivo', 'Vitest', '28', 'Todas pasan'],
+    ['Total', '', '172', 'Todas pasan'],
   ], [2600, 3160, 1500, 2100], 'Las pruebas de cálculo del Worker comparan su resultado contra el del programa en Python con los mismos datos, para que el índice salga igual en ambos lados.'),
   h2('6.2 Verificación visual y accesibilidad'),
   p('Un programa con Playwright abrió las cuatro páginas principales en 320, 390, 768, 1024 y 1440 px con las paletas Rosa claro, Rosa oscuro y Universal, tomó 60 capturas y midió si alguna página se salía horizontalmente de la pantalla. En la misma pasada, axe-core revisó las reglas de WCAG 2.1 AA.'),
@@ -255,6 +257,8 @@ const cuerpo = [
   bullet('Productos sin datos de competencia subían a lo alto de la página Explorar solo porque la Ciudad de México es grande. Ahora no participan en ese ranking.'),
   bullet('Un término con diagonales podía alterar la dirección de la consulta al DENUE, y las llaves de acceso aparecían en los registros del proceso nocturno.'),
   bullet('Un nombre que empezara con «=» podía ejecutarse como fórmula al abrir el CSV en Excel.'),
+  bullet('Al cambiar entre modo claro y oscuro, el mapa podía perder los puntos de los negocios, y un solo cuadro del mapa que no cargara lo pasaba para siempre al mapa simple de estados.'),
+  bullet('Ya publicado apareció una falla que ninguna prueba había previsto: cuando un estado no tiene negocios del producto, INEGI contesta con el texto «No hay resultados.» y no con una lista vacía, y eso hacía caer el DENUE completo. Ahora ese estado cuenta como cero. La encontré porque el Worker anota en su registro el motivo de cada fuente caída.'),
   p('Algunas recomendaciones no las apliqué, y quedaron registradas con su costo: por ejemplo, no exigí que un término lo buscaran varias personas antes de publicarlo. Para un sitio pequeño me pareció suficiente la doble validación y el tope diario; si el sitio crece, esa decisión debe revisarse.'),
   h2('6.4 Publicación'),
   p(urlText),
