@@ -2,7 +2,7 @@
 import { STATES } from './states'
 import { normalize } from './text'
 
-export interface Secrets { ML_TOKEN?: string; ML_CLIENT_ID?: string; ML_CLIENT_SECRET?: string; DENUE_TOKEN?: string; YOUTUBE_KEY?: string }
+export interface Secrets { ML_TOKEN?: string; ML_CLIENT_ID?: string; ML_CLIENT_SECRET?: string; DENUE_TOKEN?: string; YOUTUBE_KEY?: string; SERPAPI_KEY?: string }
 
 const ML_SEARCH = 'https://api.mercadolibre.com/sites/MLM/search'
 const ML_TOKEN_URL = 'https://api.mercadolibre.com/oauth/token'

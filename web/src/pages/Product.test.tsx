@@ -48,6 +48,15 @@ beforeEach(() => {
     if (m) body = reports[m[1]] ?? null
     const q2 = url.match(/qqp\/([a-z0-9-]+\.json)$/)
     if (q2) body = qqp[q2[1]] ?? null
+    if (url.startsWith('https://live.test/api/shopping')) {
+      return { ok: true, json: async () => ({
+        term: 'Velas aromáticas', stores: 2, priceP25: 125, priceMedian: 150, priceP75: 225,
+        items: [
+          { title: 'Vela de soya 200 g', price: 150, store: 'Liverpool', link: 'https://www.liverpool.com.mx/vela' },
+          { title: 'Vela rara', price: 300, store: 'Tienda X', link: null },
+        ],
+      }) } as Response
+    }
     if (url.startsWith('https://live.test/api/live')) {
       const q = new URL(url).searchParams.get('q')
       if (q === 'muchas') return { ok: false, status: 429, json: async () => ({ error: 'Hiciste muchas búsquedas nuevas.' }) } as Response
@@ -321,4 +330,16 @@ test('sin Mercado Libre la calculadora toma el precio típico de Profeco', async
   at('/p/velas-aromaticas?tab=oportunidad')
   expect(await screen.findByDisplayValue('65')).toHaveAccessibleName('Precio de venta (MXN)')
   expect(screen.getByText(/precio típico en tiendas según Profeco/)).toBeInTheDocument()
+})
+
+test('Precios en tiendas en línea se piden con un botón y enlazan a cada tienda', async () => {
+  vi.stubEnv('VITE_LIVE_URL', 'https://live.test')
+  const user = userEvent.setup()
+  at('/p/velas-aromaticas?tab=precios')
+  await user.click(await screen.findByRole('button', { name: 'Ver precios en tiendas en línea' }))
+  const list = await screen.findByRole('region', { name: 'Precios en tiendas en línea' })
+  expect(within(list).getAllByRole('row')).toHaveLength(3)
+  expect(within(list).getByRole('link', { name: /Liverpool/ })).toHaveAttribute('href', 'https://www.liverpool.com.mx/vela')
+  expect(within(list).getAllByRole('link')).toHaveLength(1)
+  expect(within(list).getByText('$150 MXN')).toBeInTheDocument()
 })

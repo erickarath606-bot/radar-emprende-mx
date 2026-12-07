@@ -47,6 +47,16 @@ const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
   }
   // Así contesta INEGI cuando un estado no tiene negocios: texto, no una lista vacía.
   if (url.includes('inegi.org.mx')) return new Response('No hay resultados. ')
+  if (url.includes('serpapi.com/search')) {
+    return Response.json({
+      shopping_results: [
+        { title: 'Vela de soya 200 g', extracted_price: 150, source: 'Liverpool', link: 'https://www.liverpool.com.mx/vela' },
+        { title: 'Vela aromática', extracted_price: 100, source: 'Amazon.com.mx', product_link: 'https://www.google.com/shopping/product/1' },
+        { title: 'Vela rara', extracted_price: 300, source: 'Tienda X', link: 'javascript:alert(1)' },
+        { title: 'Sin precio', source: 'Otra' },
+      ],
+    })
+  }
   if (url.includes('youtube/v3/search')) return Response.json({ pageInfo: { totalResults: 40 }, items: [{ id: { videoId: 'a' } }] })
   if (url.includes('youtube/v3/videos')) return Response.json({ items: [{ statistics: { viewCount: '1200' } }] })
   return new Response('no', { status: 404 })
@@ -61,7 +71,7 @@ beforeEach(() => {
     RADAR_CACHE: new MemoryKV() as unknown as KVNamespace,
     RADAR_QUEUE: new MemoryKV() as unknown as KVNamespace,
     ALLOWED_ORIGINS: 'https://radar-emprende.pages.dev,http://localhost:5173',
-    ML_CLIENT_ID: 'id', ML_CLIENT_SECRET: 's', DENUE_TOKEN: 'd', YOUTUBE_KEY: 'y',
+    ML_CLIENT_ID: 'id', ML_CLIENT_SECRET: 's', DENUE_TOKEN: 'd', YOUTUBE_KEY: 'y', SERPAPI_KEY: 'k',
   }
 })
 
@@ -204,4 +214,42 @@ test('sin DENUE, los vendedores de Mercado Libre sirven de competencia (igual qu
   expect(body.competition).toBeNull()
   expect(body.opportunity).toHaveLength(32)
   expect(body.opportunity.some((o) => o.reason === 'sin_datos_competencia')).toBe(false)
+})
+
+const shop = (q: string) =>
+  worker.fetch(new Request(`https://w.dev/api/shopping?q=${encodeURIComponent(q)}`, { headers: { 'CF-Connecting-IP': '9.9.9.9', Origin: 'http://localhost:5173' } }), env)
+
+test('Google Shopping: precios por tienda con rango, solo enlaces http(s), y en caché 30 días', async () => {
+  const r = await shop('Velas de soya')
+  expect(r.status).toBe(200)
+  const body = await r.json() as Record<string, any>
+  expect(body.items).toEqual([
+    { title: 'Vela aromática', price: 100, store: 'Amazon.com.mx', link: 'https://www.google.com/shopping/product/1' },
+    { title: 'Vela de soya 200 g', price: 150, store: 'Liverpool', link: 'https://www.liverpool.com.mx/vela' },
+    { title: 'Vela rara', price: 300, store: 'Tienda X', link: null },
+  ])
+  expect(body).toMatchObject({ stores: 3, priceP25: 125, priceMedian: 150, priceP75: 225 })
+  const serpUrl = (fetchMock.mock.calls as unknown as [string][]).map(([u]) => String(u)).find((u) => u.includes('serpapi'))!
+  expect(serpUrl).toContain('engine=google_shopping')
+  expect(serpUrl).toContain('gl=mx')
+  expect((env.RADAR_CACHE as unknown as MemoryKV).ttl.get('shop:velas de soya')).toBe(30 * 86_400)
+
+  fetchMock.mockClear()
+  expect((await shop('velas de soya')).status).toBe(200)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('Google Shopping se detiene antes de gastar las 250 búsquedas gratis del mes', async () => {
+  const month = new Date().toISOString().slice(0, 7)
+  await env.RADAR_CACHE.put(`serp:${month}`, '240')
+  const r = await shop('velas')
+  expect(r.status).toBe(429)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('sin llave de SerpApi, Google Shopping avisa sin romper nada', async () => {
+  env.SERPAPI_KEY = undefined
+  const r = await shop('velas')
+  expect(r.status).toBe(503)
+  expect((await r.json() as { error: string }).error).toMatch(/Google Shopping/)
 })

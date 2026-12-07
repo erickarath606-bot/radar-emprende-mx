@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { fetchShopping, liveUrl, type Shopping } from '../../data/live'
 import type { ProductReport } from '../../data/types'
 import { loadProfeco } from '../../data/load'
 import { useLoad } from '../../data/useLoad'
@@ -43,6 +45,60 @@ function ProductPrices({ p }: { p: ProfecoProduct }) {
   )
 }
 
+type ShopState = { status: 'idle' | 'loading' } | { status: 'done'; data: Shopping | null; error: string }
+
+function OnlinePrices({ name }: { name: string }) {
+  const [state, setState] = useState<ShopState>({ status: 'idle' })
+  const load = async () => {
+    setState({ status: 'loading' })
+    setState({ status: 'done', ...(await fetchShopping(name)) })
+  }
+  return (
+    <section className="panel">
+      <h2>Precios en tiendas en línea</h2>
+      <p className="sub">
+        Google Shopping junta precios de Amazon, Liverpool, Walmart y tiendas pequeñas. El sitio tiene 240 búsquedas gratis
+        al mes para todos, y cada resultado se guarda 30 días.
+      </p>
+      {state.status === 'idle' && (
+        <button type="button" className="btn secondary" onClick={load}>Ver precios en tiendas en línea</button>
+      )}
+      {state.status === 'loading' && <p className="sub" aria-live="polite">Buscando en Google Shopping…</p>}
+      {state.status === 'done' && state.error && <p className="note">{state.error}</p>}
+      {state.status === 'done' && state.data && state.data.items.length === 0 && (
+        <p className="note">Google Shopping no encontró precios para «{name}».</p>
+      )}
+      {state.status === 'done' && state.data && state.data.items.length > 0 && <ShopList s={state.data} />}
+    </section>
+  )
+}
+
+function ShopList({ s }: { s: Shopping }) {
+  return (
+    <>
+      <dl className="facts">
+        <dt>Precio típico</dt><dd>{s.priceMedian === undefined ? '—' : formatMXN(s.priceMedian)}</dd>
+        <dt>Precio más común</dt><dd>{s.priceP25 === undefined || s.priceP75 === undefined ? '—' : `${formatMXN(s.priceP25)} a ${formatMXN(s.priceP75)}`}</dd>
+        <dt>Tiendas distintas</dt><dd>{formatInt(s.stores)}</dd>
+      </dl>
+      <div className="table-scroll" role="region" aria-label="Precios en tiendas en línea" tabIndex={0}>
+        <table className="table">
+          <thead><tr><th scope="col">Producto</th><th scope="col">Tienda</th><th scope="col" className="num">Precio</th></tr></thead>
+          <tbody>
+            {s.items.map((it, i) => (
+              <tr key={`${it.store}-${it.price}-${i}`}>
+                <td>{it.title}</td>
+                <td>{it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer nofollow">{it.store || 'Ver tienda'}</a> : it.store}</td>
+                <td className="num">{formatMXN(it.price)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
 export function PriceTab({ report }: { report: ProductReport }) {
   const state = useLoad(() => loadProfeco(report.name), `profeco:${report.name}`)
   if (state.status === 'loading') return <p className="sub" aria-live="polite">Buscando precios…</p>
@@ -65,6 +121,7 @@ export function PriceTab({ report }: { report: ProductReport }) {
         )}
       </section>
       {products.map((p) => <ProductPrices key={p.producto} p={p} />)}
+      {liveUrl() && <OnlinePrices name={report.name} />}
     </>
   )
 }

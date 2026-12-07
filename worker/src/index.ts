@@ -1,5 +1,6 @@
 import staticData from '../../web/public/data/static.json'
 import { density, opportunity } from './scoring'
+import { googleShopping } from './shopping'
 import { denue, mercadoLibre, youtube, type Secrets } from './sources'
 import { normalize, slugify } from './text'
 
@@ -17,6 +18,9 @@ const DEGRADED_TTL = 3_600 // si faltó alguna fuente, se vuelve a intentar en u
 const DAILY_BUILDS = 80
 const RATE_LIMIT = 20
 const HOUR = 3_600
+// Plan gratis de SerpApi: 250 búsquedas al mes. Se para antes y cada resultado se guarda 30 días.
+const SHOP_MONTHLY = 240
+const SHOP_TTL = 30 * 86_400
 // Productos que el sitio no analiza; se comparan por palabra completa ya normalizada.
 const BLOCKED = new Set(['pistola', 'pistolas', 'arma', 'armas', 'rifle', 'municiones', 'cocaina', 'fentanilo', 'metanfetamina', 'heroina', 'explosivos'])
 
@@ -114,7 +118,8 @@ async function build(term: string, env: Env) {
 async function handle(request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
   const url = new URL(request.url)
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET' } })
-  if (url.pathname !== '/api/live' || request.method !== 'GET') return reply({ error: 'Ruta no encontrada.' }, 404, headers)
+  const route = request.method === 'GET' ? url.pathname : ''
+  if (route !== '/api/live' && route !== '/api/shopping') return reply({ error: 'Ruta no encontrada.' }, 404, headers)
 
   const term = (url.searchParams.get('q') ?? '').replace(/\s+/g, ' ').trim()
   const key = normalize(term)
@@ -127,6 +132,8 @@ async function handle(request: Request, env: Env, headers: Record<string, string
   if (key.split(/[\s.\-']+/).some((w) => BLOCKED.has(w))) {
     return reply({ error: 'No analizamos ese tipo de producto.' }, 400, headers)
   }
+
+  if (route === '/api/shopping') return shopping(term, key, request, env, headers)
 
   const cached = await safely(() => env.RADAR_CACHE.get(`live:${key}`), null)
   if (cached) return new Response(cached, { headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
@@ -145,6 +152,26 @@ async function handle(request: Request, env: Env, headers: Record<string, string
   const ttl = report.missing.length ? DEGRADED_TTL : CACHE_TTL
   await safely(() => env.RADAR_CACHE.put(`live:${key}`, JSON.stringify(report), { expirationTtl: ttl }), undefined)
   return reply(report, 200, headers)
+}
+
+async function shopping(term: string, key: string, request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
+  if (!env.SERPAPI_KEY) return reply({ error: 'Google Shopping todavía no está conectado.' }, 503, headers)
+  const cached = await safely(() => env.RADAR_CACHE.get(`shop:${key}`), null)
+  if (cached) return new Response(cached, { headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'sin-ip'
+  if ((await bump(env.RADAR_CACHE, `rl:${ip}:${Math.floor(Date.now() / 1000 / HOUR)}`, HOUR * 2)) > RATE_LIMIT) {
+    return reply({ error: 'Hiciste muchas búsquedas nuevas. Espera una hora.' }, 429, headers)
+  }
+  const month = new Date().toISOString().slice(0, 7)
+  const used = Number((await safely(() => env.RADAR_CACHE.get(`serp:${month}`), null)) ?? 0)
+  if (used >= SHOP_MONTHLY) {
+    return reply({ error: 'Se acabaron las búsquedas gratis de Google Shopping de este mes. Vuelven el día 1.' }, 429, headers)
+  }
+  await bump(env.RADAR_CACHE, `serp:${month}`, 40 * 86_400)
+  const result = { term, ...((await googleShopping(term, env.SERPAPI_KEY)) ?? { items: [], stores: 0 }) }
+  await safely(() => env.RADAR_CACHE.put(`shop:${key}`, JSON.stringify(result), { expirationTtl: SHOP_TTL }), undefined)
+  return reply(result, 200, headers)
 }
 
 export default {

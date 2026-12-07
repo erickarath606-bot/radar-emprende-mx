@@ -27,3 +27,25 @@ export async function fetchLive(q: string): Promise<LiveResult> {
     return { report: null, error: 'La búsqueda en vivo no respondió. Intenta de nuevo en unos minutos.' }
   }
 }
+
+export interface ShopItem { title: string; price: number; store: string; link: string | null }
+export interface Shopping { items: ShopItem[]; stores: number; priceP25?: number; priceMedian?: number; priceP75?: number }
+
+/** Precios de Google Shopping México que guarda el Worker; error con el motivo si no se pudo. */
+export async function fetchShopping(q: string): Promise<{ data: Shopping | null; error: string }> {
+  const fail = 'Los precios en línea no respondieron. Intenta de nuevo en unos minutos.'
+  const base = liveUrl()
+  const term = q.trim().slice(0, MAX_QUERY)
+  if (!base || !term) return { data: null, error: fail }
+  try {
+    const r = await fetch(`${base}/api/shopping?q=${encodeURIComponent(term)}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+    const body: unknown = await r.json()
+    if (!r.ok) {
+      const msg = typeof body === 'object' && body && 'error' in body ? String((body as { error: unknown }).error) : ''
+      return { data: null, error: msg || fail }
+    }
+    return { data: body as Shopping, error: '' }
+  } catch {
+    return { data: null, error: fail }
+  }
+}
