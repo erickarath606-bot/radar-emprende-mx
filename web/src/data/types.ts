@@ -36,6 +36,9 @@ export interface Business {
   lat: number
   lon: number
   web: string
+  /** Teléfono y correo tal como los publica el DENUE (pueden venir vacíos). */
+  phone?: string
+  email?: string
 }
 
 export interface Businesses {
@@ -44,6 +47,8 @@ export interface Businesses {
   list: Business[]
   bySize: Record<string, number>
   byActivity: { name: string; count: number }[]
+  /** Mayoristas y fabricantes: el total cuenta todos; `list` solo los que tienen coordenadas. */
+  suppliers?: { total: number; list: Business[] }
 }
 
 export interface ProductReport {

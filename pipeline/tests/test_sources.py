@@ -117,7 +117,7 @@ def test_denue_guarda_lista_de_negocios_y_desglose(monkeypatch):
     assert luz == {
         "name": "VELAS LUZ", "activity": venta, "size": "0 a 5 personas",
         "address": "CALLE HIDALGO 12, CENTRO, CP 42000", "city": "Pachuca de Soto", "state": "HGO",
-        "lat": 20.1, "lon": -98.7, "web": "www.velasluz.mx",
+        "lat": 20.1, "lon": -98.7, "web": "www.velasluz.mx", "phone": "", "email": "",
     }
     # sin coordenadas válidas no entra a la lista, pero sí cuenta en el total y el desglose
     assert [x["name"] for x in b["list"]] == ["VELAS LUZ", "AROMAS"]
@@ -213,3 +213,23 @@ def test_denue_descarta_coordenadas_no_finitas_y_recorta_la_calle():
     assert denue.business({"Latitud": "nan", "Longitud": "-98.7"}, "HGO") is None
     b = denue.business({"Latitud": "20.1", "Longitud": "-98.7", "Tipo_vialidad": " CALLE ", "Calle": "HIDALGO ", "Num_Exterior": "12"}, "HGO")
     assert b["address"] == "CALLE HIDALGO 12"
+
+
+@respx.mock
+def test_denue_separa_proveedores_con_su_contacto(monkeypatch):
+    monkeypatch.setenv("DENUE_TOKEN", "k")
+    mayorista = {**_fila("CERAS DEL CENTRO", "6 a 10 personas", "Comercio al por mayor de otras materias primas"),
+                 "Telefono": " 7711234567 ", "Correo_e": "VENTAS@CERAS.MX "}
+    fabrica = _fila("VELAS HIDALGO", "11 a 30 personas", "Fabricación de velas", lat="", lon="")
+    tienda = _fila("AROMAS", "0 a 5 personas", "Comercio al por menor de artículos de regalo")
+
+    def responder(request):
+        rows = [mayorista, fabrica, tienda] if "/13/" in request.url.path else []
+        return httpx.Response(200, json=rows)
+
+    respx.get(url__startswith=denue.BASE).mock(side_effect=responder)
+    s = denue.fetch("velas")["businesses"]["suppliers"]
+    # el fabricante sin coordenadas cuenta en el total aunque no entre a la lista
+    assert s["total"] == 2
+    assert [x["name"] for x in s["list"]] == ["CERAS DEL CENTRO"]
+    assert s["list"][0]["phone"] == "7711234567" and s["list"][0]["email"] == "ventas@ceras.mx"

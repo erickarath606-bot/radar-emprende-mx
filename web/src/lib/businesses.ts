@@ -51,3 +51,27 @@ export function filterBusinesses(list: Business[], query: string, state: string)
 export function mapsUrl(b: Business): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.lat},${b.lon}`)}`
 }
+
+/** Solo http(s): el sitio web viene del registro y no se confía en él. */
+export function safeWeb(raw: string): string | null {
+  const s = raw.trim()
+  if (!s || /\s/.test(s)) return null
+  try {
+    const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
+  } catch {
+    return null
+  }
+}
+
+/** El DENUE guarda el teléfono como texto libre; solo se enlaza si quedan de 8 a 15 dígitos. */
+export function telUrl(raw = ''): string | null {
+  const digits = raw.replace(/\D/g, '')
+  return digits.length >= 8 && digits.length <= 15 ? `tel:${digits}` : null
+}
+
+/** Un correo sencillo, sin parámetros que agreguen destinatarios o texto al mensaje. */
+export function mailUrl(raw = ''): string | null {
+  const s = raw.trim().toLowerCase()
+  return /^[^\s@?&=/:]+@[^\s@?&=/:]+\.[a-z]{2,}$/.test(s) ? `mailto:${s}` : null
+}

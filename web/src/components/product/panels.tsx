@@ -84,7 +84,42 @@ export function MapTab({ report }: P) {
   )
 }
 
+// Estas tiendas no dan datos por API pública: se abre su búsqueda con el producto.
+const STORES = [
+  { name: 'Mercado Libre', url: (q: string) => `https://listado.mercadolibre.com.mx/${encodeURIComponent(q.trim().replace(/\s+/g, '-'))}` },
+  { name: 'Amazon México', url: (q: string) => `https://www.amazon.com.mx/s?k=${encodeURIComponent(q)}` },
+  { name: 'Walmart', url: (q: string) => `https://www.walmart.com.mx/search?q=${encodeURIComponent(q)}` },
+  { name: 'Liverpool', url: (q: string) => `https://www.liverpool.com.mx/tienda?s=${encodeURIComponent(q)}` },
+  { name: 'Temu', url: (q: string) => `https://www.temu.com/mx/search_result.html?search_key=${encodeURIComponent(q)}` },
+  { name: 'Etsy', url: (q: string) => `https://www.etsy.com/mx/search?q=${encodeURIComponent(q)}` },
+  { name: 'Facebook Marketplace', url: (q: string) => `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(q)}` },
+  { name: 'TikTok Shop', url: (q: string) => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}` },
+]
+
+function OtherStores({ name }: { name: string }) {
+  return (
+    <section className="panel">
+      <h2>Búscalo en otras tiendas en línea</h2>
+      <p className="sub">Estas tiendas no publican sus cifras; cada enlace abre su búsqueda para que compares precios y vendedores.</p>
+      <ul className="links" aria-label="Tiendas en línea">
+        {STORES.map((s) => (
+          <li key={s.name}><a className="chip" href={s.url(name)} target="_blank" rel="noopener noreferrer">{s.name}</a></li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function OnlineTab({ report }: P) {
+  return (
+    <>
+      <MarketplacePanels report={report} />
+      <OtherStores name={report.name} />
+    </>
+  )
+}
+
+function MarketplacePanels({ report }: P) {
   const m = report.marketplace
   if (!m && report.missing.includes('Mercado Libre')) return <Missing what="Mercado Libre" />
   if (!m) return <p className="note">Mercado Libre no tiene publicaciones en pesos (MXN) para este producto. Puede ser una buena señal de hueco, o que se vende con otro nombre.</p>

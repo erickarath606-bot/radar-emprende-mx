@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import type { Business, ProductReport } from '../../data/types'
-import { filterBusinesses, mapsUrl, shares, sizeGroups, stateShares, type Share } from '../../lib/businesses'
+import { filterBusinesses, mapsUrl, safeWeb, shares, sizeGroups, stateShares, type Share } from '../../lib/businesses'
 import { formatInt } from '../../lib/money'
 import { STATES, stateName } from '../../lib/states'
 
@@ -18,18 +18,6 @@ function ShareList({ items, label, name = (s) => s }: { items: Share[]; label: s
       ))}
     </ul>
   )
-}
-
-/** Solo http(s): el sitio web viene del registro y no se confía en él. */
-function safeWeb(raw: string): string | null {
-  const s = raw.trim()
-  if (!s || /\s/.test(s)) return null
-  try {
-    const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`)
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
-  } catch {
-    return null
-  }
 }
 
 function BusinessRow({ b }: { b: Business }) {

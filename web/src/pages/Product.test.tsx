@@ -121,7 +121,7 @@ test('ningún monto aparece sin MXN en ninguna pestaña', async () => {
   at('/p/velas-aromaticas')
   await screen.findByRole('tab', { name: 'Resumen' })
   const money = /\$[\d.,]+(?: mil| M)?(?: – \$[\d.,]+(?: mil| M)?)? MXN/g
-  for (const name of ['Resumen', 'Mapa', 'En línea', 'Competencia', 'Redes', 'Oportunidad']) {
+  for (const name of ['Resumen', 'Mapa', 'Proveedores', 'En línea', 'Competencia', 'Redes', 'Oportunidad']) {
     await user.click(screen.getByRole('tab', { name }))
     const text = (document.body.textContent ?? '').replace(money, '')
     expect(text, `pestaña ${name}`).not.toContain('$')
@@ -249,4 +249,35 @@ test('sin DENUE la pestaña Negocios explica de dónde saldrá la lista', async 
   at('/p/velas-aromaticas')
   await user.click(await screen.findByRole('tab', { name: 'Negocios' }))
   expect(screen.getByText(/La lista de negocios sale del DENUE/)).toBeInTheDocument()
+})
+
+test('En línea enlaza a otras tiendas aunque Mercado Libre no responda', async () => {
+  reports['velas-aromaticas'] = { ...full, marketplace: null, missing: ['Mercado Libre'] }
+  at('/p/velas-aromaticas?tab=en-linea')
+  const stores = await screen.findByRole('list', { name: 'Tiendas en línea' })
+  expect(within(stores).getByRole('link', { name: 'Amazon México' })).toHaveAttribute('href', 'https://www.amazon.com.mx/s?k=Velas%20arom%C3%A1ticas')
+  expect(within(stores).getByRole('link', { name: 'Mercado Libre' })).toHaveAttribute('href', 'https://listado.mercadolibre.com.mx/Velas-arom%C3%A1ticas')
+  expect(within(stores).getAllByRole('link').length).toBeGreaterThanOrEqual(8)
+})
+
+test('Proveedores lista mayoristas y fabricantes con teléfono, correo y enlaces para buscar más', async () => {
+  const ceras = { name: 'CERAS DEL CENTRO', activity: 'Comercio al por mayor de materias primas', size: '6 a 10 personas', address: 'CALLE HIDALGO 1', city: 'Pachuca de Soto', state: 'HGO' as const, lat: 20.1, lon: -98.7, web: '', phone: '(771) 123-4567', email: 'VENTAS@CERAS.MX' }
+  const sinDatos = { ...ceras, name: 'VELAS HIDALGO', activity: 'Fabricación de velas', phone: 'N/A', email: '' }
+  reports['velas-aromaticas'] = {
+    ...full,
+    businesses: { total: 5, list: [ceras, sinDatos], bySize: {}, byActivity: [], suppliers: { total: 2, list: [ceras, sinDatos] } },
+  }
+  at('/p/velas-aromaticas?tab=proveedores')
+  const list = await screen.findByRole('region', { name: 'Lista de proveedores' })
+  expect(within(list).getAllByRole('link', { name: /Llamar/ })).toHaveLength(1)
+  expect(within(list).getByRole('link', { name: /Llamar/ })).toHaveAttribute('href', 'tel:7711234567')
+  expect(within(list).getByRole('link', { name: /Correo/ })).toHaveAttribute('href', 'mailto:ventas@ceras.mx')
+  const more = screen.getByRole('list', { name: 'Buscar más proveedores' })
+  expect(within(more).getByRole('link', { name: 'Alibaba' })).toHaveAttribute('href', 'https://www.alibaba.com/trade/search?SearchText=Velas%20arom%C3%A1ticas')
+})
+
+test('sin DENUE la pestaña Proveedores sigue dando dónde buscarlos', async () => {
+  at('/p/velas-aromaticas?tab=proveedores')
+  expect(await screen.findByRole('list', { name: 'Buscar más proveedores' })).toBeInTheDocument()
+  expect(screen.getByText(/proveedores registrados salen del DENUE/)).toBeInTheDocument()
 })

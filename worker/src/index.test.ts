@@ -90,10 +90,11 @@ test('reporte parcial con montos de Mercado Libre y oportunidad sin interés', a
     total: 1,
     list: [{
       name: 'VELAS LUZ', activity: 'Comercio al por menor de artículos de regalo', size: '0 a 5 personas',
-      address: 'CALLE HIDALGO 12, CENTRO, CP 42000', city: 'Pachuca de Soto', state: 'HGO', lat: 20.1, lon: -98.7, web: '',
+      address: 'CALLE HIDALGO 12, CENTRO, CP 42000', city: 'Pachuca de Soto', state: 'HGO', lat: 20.1, lon: -98.7, web: '', phone: '', email: '',
     }],
     bySize: { '0 a 5 personas': 1 },
     byActivity: [{ name: 'Comercio al por menor de artículos de regalo', count: 1 }],
+    suppliers: { total: 0, list: [] },
   })
   expect(body.opportunity).toHaveLength(32)
   expect(r.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')

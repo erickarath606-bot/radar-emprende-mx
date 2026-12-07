@@ -69,11 +69,18 @@ export async function mercadoLibre(term: string, env: Secrets) {
 }
 
 type DenueRow = Record<string, string | undefined>
-export interface Business { name: string; activity: string; size: string; address: string; city: string; state: string; lat: number; lon: number; web: string }
-export interface Businesses { total: number; list: Business[]; bySize: Record<string, number>; byActivity: { name: string; count: number }[] }
+export interface Business { name: string; activity: string; size: string; address: string; city: string; state: string; lat: number; lon: number; web: string; phone: string; email: string }
+export interface Businesses {
+  total: number; list: Business[]; bySize: Record<string, number>; byActivity: { name: string; count: number }[]
+  suppliers: { total: number; list: Business[] }
+}
 
 const LIST_MAX = 400
 const TOP_ACTIVITIES = 8
+const SUPPLIER_MAX = 150
+// Igual que denue.py: quien vende al por mayor o fabrica/produce puede surtir; el comercio al por menor es competencia.
+const SUPPLIER = /al por mayor|fabricaci|elaboraci|producci|confecci|cultivo|cr[ií]a de/i
+const isSupplier = (activity: string | undefined) => SUPPLIER.test(activity ?? '')
 const clean = (v: string | undefined) => (v ?? '').trim()
 
 function coord(raw: string | undefined): number | null {
@@ -92,6 +99,7 @@ export function business(row: DenueRow, state: string): Business | null {
   return {
     name: clean(row.Nombre), activity: clean(row.Clase_actividad), size: clean(row.Estrato), address,
     city: place.length > 1 ? place[1] : place[0], state, lat, lon, web: clean(row.Sitio_internet),
+    phone: clean(row.Telefono), email: clean(row.Correo_e).toLowerCase(),
   }
 }
 
@@ -124,6 +132,7 @@ export async function denue(term: string, env: Secrets): Promise<{ byState: Reco
   const listed: Business[][] = []
   const sizes = new Map<string, number>()
   const activities = new Map<string, number>()
+  let supplierTotal = 0
   results.forEach((r, i) => {
     if (r.status !== 'fulfilled') return
     const rows = Array.isArray(r.value) ? r.value : []
@@ -132,6 +141,7 @@ export async function denue(term: string, env: Secrets): Promise<{ byState: Reco
     for (const row of rows) {
       tally(sizes, clean(row.Estrato) || 'Sin dato')
       tally(activities, clean(row.Clase_actividad) || 'Sin dato')
+      if (isSupplier(row.Clase_actividad)) supplierTotal++
     }
   })
   if (!Object.keys(byState).length) {
@@ -146,6 +156,7 @@ export async function denue(term: string, env: Secrets): Promise<{ byState: Reco
       list: sample(listed, LIST_MAX),
       bySize: Object.fromEntries(sizes),
       byActivity: [...activities].sort((a, b) => b[1] - a[1]).slice(0, TOP_ACTIVITIES).map(([name, count]) => ({ name, count })),
+      suppliers: { total: supplierTotal, list: sample(listed.map((l) => l.filter((b) => isSupplier(b.activity))), SUPPLIER_MAX) },
     },
   }
 }

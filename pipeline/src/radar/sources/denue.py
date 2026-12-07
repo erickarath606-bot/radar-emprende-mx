@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 from collections import Counter
 from itertools import zip_longest
 from urllib.parse import quote
@@ -17,6 +18,13 @@ BASE = "https://www.inegi.org.mx/app/api/denue/v1/consulta/BuscarEntidad"
 MAX_PER_STATE = 1000
 LIST_MAX = 400  # negocios que viajan al sitio; el total y los porcentajes usan todos
 TOP_ACTIVITIES = 8
+SUPPLIER_MAX = 150
+# Quien vende al por mayor o fabrica/produce puede surtir a quien empieza; el comercio al por menor es competencia.
+SUPPLIER = re.compile(r"al por mayor|fabricaci|elaboraci|producci|confecci|cultivo|cr[ií]a de", re.IGNORECASE)
+
+
+def is_supplier(activity: str) -> bool:
+    return bool(SUPPLIER.search(activity or ""))
 
 
 def _coord(raw: object) -> float | None:
@@ -45,6 +53,8 @@ def business(row: dict, state: str) -> dict | None:
         "lat": lat,
         "lon": lon,
         "web": (row.get("Sitio_internet") or "").strip(),
+        "phone": (row.get("Telefono") or "").strip(),
+        "email": (row.get("Correo_e") or "").strip().lower(),
     }
 
 
@@ -65,6 +75,7 @@ def fetch(term: str) -> dict | None:
     activities: Counter[str] = Counter()
     listed: dict[str, list[dict]] = {}
     ok = 0
+    supplier_total = 0
     with httpx.Client(timeout=30) as client:
         for s in STATES:
             url = f"{BASE}/{quote(term, safe='')}/{s.inegi}/1/{MAX_PER_STATE}/{token}"
@@ -85,6 +96,7 @@ def fetch(term: str) -> dict | None:
                     localities[(s.code, locality)] += 1
                 sizes[(row.get("Estrato") or "Sin dato").strip()] += 1
                 activities[(row.get("Clase_actividad") or "Sin dato").strip()] += 1
+                supplier_total += is_supplier(row.get("Clase_actividad") or "")
     if ok == 0:
         return None
     return {
@@ -95,5 +107,9 @@ def fetch(term: str) -> dict | None:
             "list": sample(listed, LIST_MAX),
             "bySize": dict(sizes),
             "byActivity": [{"name": a, "count": n} for a, n in activities.most_common(TOP_ACTIVITIES)],
+            "suppliers": {
+                "total": supplier_total,
+                "list": sample({st: [b for b in bs if is_supplier(b["activity"])] for st, bs in listed.items()}, SUPPLIER_MAX),
+            },
         },
     }

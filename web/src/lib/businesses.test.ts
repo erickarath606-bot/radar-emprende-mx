@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { Business } from '../data/types'
 import { calcMargin } from './calc'
-import { filterBusinesses, mapsUrl, shares, sizeGroups, stateShares } from './businesses'
+import { filterBusinesses, mailUrl, mapsUrl, safeWeb, shares, sizeGroups, stateShares, telUrl } from './businesses'
 
 const biz = (over: Partial<Business>): Business => ({
   name: 'VELAS LUZ', activity: 'Comercio al por menor', size: '0 a 5 personas', address: 'CALLE HIDALGO 12',
@@ -69,5 +69,22 @@ describe('calculadora', () => {
     expect(calcMargin({ cost: 50, price: 150, fixedMonthly: 0, typicalLow: 120, typicalHigh: 200 }).pricePosition).toBe('dentro')
     expect(calcMargin({ cost: 50, price: 250, fixedMonthly: 0, typicalLow: 120, typicalHigh: 200 }).pricePosition).toBe('arriba')
     expect(calcMargin({ cost: 50, price: 250, fixedMonthly: 0 }).pricePosition).toBeNull()
+  })
+})
+
+describe('contacto de proveedores', () => {
+  test('telUrl deja solo dígitos y descarta lo que no parece teléfono', () => {
+    expect(telUrl(' (771) 123-4567 ')).toBe('tel:7711234567')
+    expect(telUrl('N/A')).toBeNull()
+    expect(telUrl('12345')).toBeNull()
+  })
+  test('mailUrl solo acepta un correo sencillo', () => {
+    expect(mailUrl(' Ventas@Ceras.mx ')).toBe('mailto:ventas@ceras.mx')
+    expect(mailUrl('no tiene')).toBeNull()
+    expect(mailUrl('a@b.mx?bcc=x@y.mx')).toBeNull()
+  })
+  test('safeWeb solo enlaza http(s)', () => {
+    expect(safeWeb('www.cerera.mx')).toBe('https://www.cerera.mx/')
+    expect(safeWeb('javascript:alert(1)')).toBeNull()
   })
 })
